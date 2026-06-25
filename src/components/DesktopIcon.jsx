@@ -1,0 +1,55 @@
+// src/components/DesktopIcon.jsx
+export default function DesktopIcon({ icon, label, onDoubleClick }) {
+  return (
+    <div
+      onDoubleClick={onDoubleClick}
+      style={{
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        gap: "6px",
+        width: "72px",
+        padding: "8px 4px",
+        borderRadius: "4px",
+        cursor: "pointer",
+        userSelect: "none",
+        transition: "background 0.1s",
+      }}
+      onMouseEnter={(e) =>
+        (e.currentTarget.style.background = "rgba(200,180,255,0.35)")
+      }
+      onMouseLeave={(e) =>
+        (e.currentTarget.style.background = "transparent")
+      }
+    >
+      {/* Icon image */}
+      <img
+        src={icon}
+        alt={label}
+        draggable={false}
+        style={{
+          width: "48px",
+          height: "48px",
+          imageRendering: "pixelated",
+          filter: "drop-shadow(2px 2px 0px rgba(0,0,0,0.25))",
+        }}
+      />
+
+      {/* Label */}
+      <span
+        style={{
+          fontSize: "9px",
+          color: "white",
+          textAlign: "center",
+          textShadow: "1px 1px 2px rgba(0,0,0,0.8), -1px -1px 2px rgba(0,0,0,0.8)",
+          lineHeight: "1.4",
+          wordBreak: "break-word",
+          fontFamily: "inherit",
+          maxWidth: "68px",
+        }}
+      >
+        {label}
+      </span>
+    </div>
+  );
+}

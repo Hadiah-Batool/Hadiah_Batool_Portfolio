@@ -1,0 +1,26 @@
+/* src/index.css */
+@import url('https://fonts.googleapis.com/css2?family=Silkscreen:wght@400;700&family=Press+Start+2P&display=swap');
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ── Global pixel-perfect rendering ── */
+* {
+  box-sizing: border-box;
+  image-rendering: pixelated;
+}
+
+/* ── Body baseline ── */
+body {
+  margin: 0;
+  padding: 0;
+  font-family: 'Press Start 2P', monospace;
+  background-color: #c8b6ff;
+  overflow: hidden;
+}
+
+/* ── Global scrollbar styling ── */
+::-webkit-scrollbar       { width: 10px; }
+::-webkit-scrollbar-track { background: #e1bee7; border-left: 2px solid #1a0033; }
+::-webkit-scrollbar-thumb { background: #c8b6ff; border: 2px solid #1a0033; }
