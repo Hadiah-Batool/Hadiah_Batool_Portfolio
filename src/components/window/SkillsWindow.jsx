@@ -28,17 +28,14 @@ const SKILLS = {
     { name: "OOP & DSA",              level: 90 },
     { name: "Operating Systems",      level: 82 },
     { name: "Machine Learning",       level: 72 },
-    { name: "Database Design",        level: 78 },
-    { name: "Computer Architecture",  level: 75 },
-    { name: "Artificial Intelligence",level: 70 },
+    { name: "Database Design",        level: 80 },
+    { name: "Artificial Intelligence",level: 80 },
   ],
 };
 
 const ACHIEVEMENTS = [
   "3x Dean's List — Spring(2025) 3.65 / Fall(2025) 3.65 / Spring(2026) 3.81",
-  "CGPA 3.59 — FAST-NUCES, Islamabad",
-  "Supervised ML Certificate — DeepLearning.AI, Coursera (2025)",
-  "DSA Visualizer — 45+ GitHub stars, 345K+ LinkedIn impressions",
+  "CGPA 3.59 — FAST-NUCES, Islamabad"
 ];
 
 function Bar({ name, level }) {

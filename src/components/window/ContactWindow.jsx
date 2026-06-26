@@ -14,7 +14,7 @@ const LINKS = [
     icon:  githubIcon,
     label: "github.com/HadiahBatool",
     sub:   "GitHub",
-    href:  "https://github.com/HadiahBatool",
+    href:  "https://github.com/Hadiah-Batool",
   },
   {
     icon:  linkedinIcon,

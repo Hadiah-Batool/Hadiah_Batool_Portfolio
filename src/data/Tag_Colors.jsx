@@ -1,0 +1,20 @@
+export const TAG_COLORS = {
+  "Java":         { bg: "#fff3e0", border: "#ffb74d", text: "#7a4a00" },
+  "JavaFX":       { bg: "#fff3e0", border: "#ffb74d", text: "#7a4a00" },
+  "MySQL":        { bg: "#e3f2fd", border: "#64b5f6", text: "#0d3a6a" },
+  "C++":          { bg: "#fce4ec", border: "#f48fb1", text: "#7a1a3a" },
+  "SFML":         { bg: "#f3e5f5", border: "#ce93d8", text: "#4a1a6a" },
+  "POSIX":        { bg: "#e8f5e9", border: "#81c784", text: "#1a4a1a" },
+  "Linux":        { bg: "#efebe9", border: "#a1887f", text: "#3e2723" },
+  "Python":       { bg: "#e8f5e9", border: "#66bb6a", text: "#1a4a1a" },
+  "Pygame":       { bg: "#e8f5e9", border: "#66bb6a", text: "#1a4a1a" },
+  "Aseprite":     { bg: "#fce4ec", border: "#f48fb1", text: "#7a1a3a" },
+  "x86 Assembly": { bg: "#efebe9", border: "#a1887f", text: "#3e2723" },
+  "MASM":         { bg: "#efebe9", border: "#a1887f", text: "#3e2723" },
+  "Irvine32":     { bg: "#efebe9", border: "#a1887f", text: "#3e2723" },
+  "scikit-learn": { bg: "#fff8e1", border: "#ffca28", text: "#6a4a00" },
+  "NumPy":        { bg: "#e3f2fd", border: "#64b5f6", text: "#0d3a6a" },
+  "pandas":       { bg: "#e8f5e9", border: "#66bb6a", text: "#1a4a1a" },
+  "AI / ML":      { bg: "#f3e5f5", border: "#ce93d8", text: "#4a1a6a" },
+};
+

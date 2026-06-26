@@ -15,8 +15,8 @@ export default function ExperienceWindow() {
     {
       role:     "Startup & Innovation Intern",
       company:  "Karvaan-e-Hunar 2026",
-      type:     "Paid Internship",
-      period:   "2026 · 6 Weeks",
+      type:     " Internship",
+      period:   "July 2026 · 6 Weeks",
       location: "Pakistan",
       bullets: [
         "Selected among 15–25 interns nationwide",
@@ -43,7 +43,7 @@ export default function ExperienceWindow() {
       location: "Islamabad, Pakistan",
       bullets: [
         "Taught interactive lessons at an underprivileged school",
-        "Part of NUCES's community engagement initiative",
+        "Part of NUCES's community engagement course",
       ],
     },
   ];
