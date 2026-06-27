@@ -30,7 +30,8 @@ export default function BootScreen({ onDone }) {
     const t8 = setTimeout(() => setPhase("welcome"), 5800);
     // ── Done
     const t9 = setTimeout(() => {
-      localStorage.setItem(BOOT_KEY, "1");
+      sessionStorage.setItem(BOOT_KEY, "1");
+
       onDone();
     }, 7400);
 
