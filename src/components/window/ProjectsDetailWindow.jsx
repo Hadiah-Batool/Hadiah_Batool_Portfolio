@@ -7,8 +7,8 @@ function Tag({ label }) {
   const c = TAG_COLORS[label] ?? { bg: "#f3f0ff", border: "#9090c0", text: "#3a2a5a" };
   return (
     <span style={{
-      fontSize:        "8px",
-      padding:         "3px 9px",
+      fontSize:        "10px",       // was 8px
+      padding:         "4px 11px",   // was 3px 9px
       backgroundColor: c.bg,
       border:          `1px solid ${c.border}`,
       borderRadius:    "10px",
@@ -26,14 +26,14 @@ function ScreenshotCarousel({ shots, color }) {
   if (!shots || shots.length === 0) {
     return (
       <div style={{
-        marginBottom:    "14px",
-        padding:         "20px",
+        marginBottom:    "18px",
+        padding:         "28px",
         backgroundColor: "rgba(144,144,192,0.06)",
         border:          "1.5px dashed rgba(144,144,192,0.25)",
-        borderRadius:    "6px",
+        borderRadius:    "8px",
         textAlign:       "center",
       }}>
-        <span style={{ fontSize: "8px", color: "rgba(144,144,192,0.45)", fontFamily: "monospace" }}>
+        <span style={{ fontSize: "10px", color: "rgba(144,144,192,0.45)", fontFamily: "monospace" }}>
           screenshots/ — coming soon
         </span>
       </div>
@@ -41,75 +41,74 @@ function ScreenshotCarousel({ shots, color }) {
   }
 
   return (
-    <div style={{ marginBottom: "14px" }}>
+    <div style={{ marginBottom: "18px" }}>
       <span style={{
-        fontSize:     "8px",
+        fontSize:     "10px",
         color:        "#9090c0",
         fontFamily:   "monospace",
         display:      "block",
-        marginBottom: "6px",
+        marginBottom: "8px",
       }}>
         screenshots/ ({current + 1} of {shots.length})
       </span>
 
       {/* Main image */}
-      <div style={{ position: "relative", borderRadius: "6px", overflow: "hidden", marginBottom: "6px" }}>
+      <div style={{ position: "relative", borderRadius: "8px", overflow: "hidden", marginBottom: "8px" }}>
         <img
           src={shots[current]}
           alt={`screenshot ${current + 1}`}
           style={{
-            width:      "100%",
-            height:     "160px",
-            objectFit:  "cover",
-            display:    "block",
-            border:     `1.5px solid ${color}55`,
-            borderRadius: "6px",
+            width:        "100%",
+            height:       "240px",      // was 160px
+            objectFit:    "cover",
+            display:      "block",
+            border:       `1.5px solid ${color}55`,
+            borderRadius: "8px",
           }}
         />
 
-        {/* Prev / Next arrows — only show if more than 1 */}
         {shots.length > 1 && (
           <>
             <button
               onClick={() => setCurrent((c) => (c - 1 + shots.length) % shots.length)}
               style={{
-                position:        "absolute",
-                left:            "6px",
-                top:             "50%",
-                transform:       "translateY(-50%)",
-                background:      "rgba(0,0,0,0.45)",
-                border:          "none",
-                color:           "white",
-                borderRadius:    "4px",
-                width:           "22px",
-                height:          "22px",
-                cursor:          "pointer",
-                fontSize:        "12px",
-                display:         "flex",
-                alignItems:      "center",
-                justifyContent:  "center",
-                lineHeight:      1,
+                position:       "absolute",
+                left:           "8px",
+                top:            "50%",
+                transform:      "translateY(-50%)",
+                background:     "rgba(0,0,0,0.45)",
+                border:         "none",
+                color:          "white",
+                borderRadius:   "6px",
+                width:          "28px",   // was 22px
+                height:         "28px",
+                cursor:         "pointer",
+                fontSize:       "16px",   // was 12px
+                display:        "flex",
+                alignItems:     "center",
+                justifyContent: "center",
+                lineHeight:     1,
               }}
             >‹</button>
             <button
               onClick={() => setCurrent((c) => (c + 1) % shots.length)}
               style={{
-                position:        "absolute",
-                right:           "6px",
-                top:             "50%",
-                transform:       "translateY(-50%)",
-                background:      "rgba(0,0,0,0.45)",
-                border:          "none",
-                color:           "white",
-                borderRadius:    "4px",
-                width:           "22px",
-                height:          "22px",
-                cursor:          "pointer",
-                fontSize:        "12px",
-                display:         "flex",
-                alignItems:      "center",
-                justifyContent:  "center",
-                lineHeight:      1,
+                position:       "absolute",
+                right:          "8px",
+                top:            "50%",
+                transform:      "translateY(-50%)",
+                background:     "rgba(0,0,0,0.45)",
+                border:         "none",
+                color:          "white",
+                borderRadius:   "6px",
+                width:          "28px",
+                height:         "28px",
+                cursor:         "pointer",
+                fontSize:       "16px",
+                display:        "flex",
+                alignItems:     "center",
+                justifyContent: "center",
+                lineHeight:     1,
               }}
             >›</button>
           </>
@@ -118,15 +117,15 @@ function ScreenshotCarousel({ shots, color }) {
 
       {/* Dot indicators */}
       {shots.length > 1 && (
-        <div style={{ display: "flex", gap: "5px", justifyContent: "center" }}>
+        <div style={{ display: "flex", gap: "6px", justifyContent: "center" }}>
           {shots.map((_, i) => (
             <button
               key={i}
               onClick={() => setCurrent(i)}
               style={{
-                width:           i === current ? "16px" : "6px",
-                height:          "6px",
-                borderRadius:    "3px",
+                width:           i === current ? "20px" : "8px",
+                height:          "8px",
+                borderRadius:    "4px",
                 backgroundColor: i === current ? color : "rgba(144,144,192,0.3)",
                 border:          "none",
                 cursor:          "pointer",
@@ -149,10 +148,10 @@ export default function ProjectDetailWindow({ project }) {
 
       {/* Accent bar */}
       <div style={{
-        height:       "3px",
+        height:       "4px",          // was 3px
         background:   `linear-gradient(to right, ${project.color}, transparent)`,
         borderRadius: "2px",
-        marginBottom: "14px",
+        marginBottom: "16px",
       }} />
 
       {/* Name + year */}
@@ -160,10 +159,10 @@ export default function ProjectDetailWindow({ project }) {
         display:        "flex",
         justifyContent: "space-between",
         alignItems:     "flex-start",
-        marginBottom:   "6px",
+        marginBottom:   "8px",
       }}>
         <h2 style={{
-          fontSize:   "15px",
+          fontSize:   "20px",         // was 15px
           fontWeight: "bold",
           color:      "#3a2a5a",
           margin:     0,
@@ -172,15 +171,16 @@ export default function ProjectDetailWindow({ project }) {
           {project.name}
         </h2>
         <span style={{
-          fontSize:        "8px",
+          fontSize:        "10px",    // was 8px
           color:           "#9090c0",
           backgroundColor: "rgba(144,144,192,0.15)",
-          padding:         "2px 8px",
+          padding:         "3px 10px",
           borderRadius:    "8px",
           border:          "1px solid rgba(144,144,192,0.3)",
           fontFamily:      "monospace",
           flexShrink:      0,
-          marginLeft:      "10px",
+          marginLeft:      "12px",
+          marginTop:       "4px",
         }}>
           {project.year}
         </span>
@@ -188,23 +188,21 @@ export default function ProjectDetailWindow({ project }) {
 
       {/* Short desc */}
       <p style={{
-        fontSize:     "9px",
-        color:        project.color,
-        marginBottom: "10px",
-        fontWeight:   "bold",
-        fontFamily:   "monospace",
-        margin:       "0 0 10px 0",
+        fontSize:   "11px",           // was 9px
+        color:      project.color,
+        fontWeight: "bold",
+        fontFamily: "monospace",
+        margin:     "0 0 12px 0",
       }}>
         {project.desc}
       </p>
 
       {/* Detail */}
       <p style={{
-        fontSize:     "9px",
-        color:        "#5a4a7a",
-        lineHeight:   "1.8",
-        marginBottom: "14px",
-        margin:       "0 0 14px 0",
+        fontSize:   "11px",           // was 9px
+        color:      "#5a4a7a",
+        lineHeight: "1.9",
+        margin:     "0 0 18px 0",
       }}>
         {project.detail}
       </p>
@@ -213,22 +211,22 @@ export default function ProjectDetailWindow({ project }) {
       <ScreenshotCarousel shots={project.shots} color={project.color} />
 
       {/* Tags */}
-      <div style={{ marginBottom: "16px" }}>
+      <div style={{ marginBottom: "20px" }}>
         <span style={{
-          fontSize:     "8px",
+          fontSize:     "10px",       // was 8px
           color:        "#9090c0",
           fontFamily:   "monospace",
           display:      "block",
-          marginBottom: "6px",
+          marginBottom: "8px",
         }}>
           stack/
         </span>
-        <div style={{ display: "flex", gap: "6px", flexWrap: "wrap" }}>
+        <div style={{ display: "flex", gap: "8px", flexWrap: "wrap" }}>
           {project.tags.map((t) => <Tag key={t} label={t} />)}
         </div>
       </div>
 
-      {/* GitHub button with icon */}
+      {/* GitHub button */}
       <a
         href={project.github}
         target="_blank"
@@ -238,12 +236,12 @@ export default function ProjectDetailWindow({ project }) {
         style={{
           display:         "inline-flex",
           alignItems:      "center",
-          gap:             "8px",
-          padding:         "8px 16px",
+          gap:             "9px",
+          padding:         "10px 20px",   // was 8px 16px
           backgroundColor: btnHover ? project.color : "transparent",
           border:          `2px solid ${project.color}`,
-          borderRadius:    "6px",
-          fontSize:        "9px",
+          borderRadius:    "8px",
+          fontSize:        "11px",        // was 9px
           color:           btnHover ? "white" : project.color,
           textDecoration:  "none",
           fontFamily:      "monospace",
@@ -255,9 +253,8 @@ export default function ProjectDetailWindow({ project }) {
           src={githubIcon}
           alt="github"
           style={{
-            width:   "20px",
-            height:  "20px",
-        
+            width:      "24px",          
+            height:     "24px",
             transition: "filter 0.15s",
           }}
         />
