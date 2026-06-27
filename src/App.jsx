@@ -14,17 +14,26 @@ import ArtGalleryWindow    from "./components/window/ArtWindow";
 import ResumeWindow        from "./components/window/Resume_Window";
 import TerminalWindow      from "./components/window/TerminalWindow";
 import BrowserWindow from "./components/window/BrowserWindow";
+import PaintWindow from "./components/window/PaintWindow";
+import SnakeWindow from "./components/window/Snake_Window";
+import NotepadWindow from "./components/window/NotepadWindow";
 
 
 import aboutIcon      from "./assets/Connect_Icon.png";
 import experienceIcon from "./assets/Docs_Folder.png";
-import skillsIcon     from "./assets/Note_pad.png";
+import skillsIcon     from "./assets/Computer_Icon.png";
 import projectsIcon   from "./assets/Folder_icon.png";
 import contactIcon    from "./assets/Connect_Icon_v2.png";
 import artIcon        from "./assets/Art_Galery_Icon.png";
 import resumeIcon     from "./assets/File_icon_2.png";
 import browserIcon   from "./assets/Chrome_Icon.png"; 
 import terminalIcon from "./assets/Terminal_Icon.png";
+import paintIcon   from "./assets/Paint_Icon.png";
+import snakeIcon from "./assets/snake_Icon.png";
+import notepadIcon from "./assets/Note_pad.png";
+
+
+
 
 const INITIAL = {
   about:      false,
@@ -36,6 +45,9 @@ const INITIAL = {
   resume:     false,
   terminal:   false,
   browser:    false,
+  paint : false,
+  snake : false,
+  notepad : false,
 };
 
 export default function App() {
@@ -80,19 +92,22 @@ export default function App() {
   top:                 "24px",
   left:                "24px",
   display:             "grid",
-  gridTemplateColumns: "repeat(2, auto)",
+  gridTemplateColumns: "repeat(3, auto)",
   gap:                 "8px",
   zIndex:              5,
 }}>
   <DesktopIcon icon={aboutIcon}      label="README.txt"     onDoubleClick={() => open("about")}      />
   <DesktopIcon icon={experienceIcon} label="experience.log" onDoubleClick={() => open("experience")} />
   <DesktopIcon icon={skillsIcon}     label="skills.md"      onDoubleClick={() => open("skills")}     />
-  <DesktopIcon icon={projectsIcon}   label="projects/"      onDoubleClick={() => open("projects")}   />
-  <DesktopIcon icon={contactIcon}    label="connect.exe"    onDoubleClick={() => open("contact")}    />
-  <DesktopIcon icon={artIcon}        label="gallery/"       onDoubleClick={() => open("art")}        />
-  <DesktopIcon icon={resumeIcon}     label="resume.pdf"     onDoubleClick={() => open("resume")}     />
-  <DesktopIcon icon={terminalIcon}   label="terminal.exe"   onDoubleClick={() => open("terminal")}   />
-  <DesktopIcon icon={browserIcon}    label="browser.exe"  onDoubleClick={() => open("browser")} />
+  <DesktopIcon icon={projectsIcon}   label="Projects"      onDoubleClick={() => open("projects")}   />
+  <DesktopIcon icon={contactIcon}    label="Connect"    onDoubleClick={() => open("contact")}    />
+  <DesktopIcon icon={artIcon}        label="Art Gallery"       onDoubleClick={() => open("art")}        />
+  <DesktopIcon icon={resumeIcon}     label="Resume"     onDoubleClick={() => open("resume")}     />
+  <DesktopIcon icon={terminalIcon}   label="Terminal"   onDoubleClick={() => open("terminal")}   />
+  <DesktopIcon icon={browserIcon}    label="Browser"  onDoubleClick={() => open("browser")} />
+  <DesktopIcon icon={paintIcon}      label="Paint"      onDoubleClick={() => open("paint")}      />
+  <DesktopIcon icon={notepadIcon}    label="Notepad"    onDoubleClick={() => open("notepad")}    />
+    <DesktopIcon icon={snakeIcon}      label="Snake"      onDoubleClick={() => open("snake")}      />
 </div>
 
 
@@ -254,6 +269,49 @@ export default function App() {
           <BrowserWindow />
         </Window>
       )}
+       {/* PAINT WINDOW */}
+        {windows.paint && (
+          <Window
+            title="paint.exe"
+            onClose={() => close("paint")}
+            defaultPos={{ x: 180, y: 80 }}
+            width={580}
+            titleFrom="#000080"
+            titleTo="#1084d0"
+            bodyBg="#c0c0c0"
+          >
+            <PaintWindow />
+          </Window>
+        )}
+            
+      {windows.notepad && (
+        <Window
+          title="notepad.exe"
+          onClose={() => close("notepad")}
+          defaultPos={{ x: 160, y: 90 }}
+          width={560}
+          titleFrom="#000080"
+          titleTo="#1084d0"
+          bodyBg="#ffffff"
+        >
+          <NotepadWindow />
+        </Window>
+      )}
+
+      {windows.snake && (
+        <Window
+          title="snake.exe"
+          onClose={() => close("snake")}
+          defaultPos={{ x: 200, y: 60 }}
+          width={500}
+          titleFrom="#1a1a2e"
+          titleTo="#3a3a5a"
+          bodyBg="#0d0d1a"
+        >
+          <SnakeWindow />
+        </Window>
+      )}
+
 
 
       {/* ══════════════════════════════
