@@ -18,22 +18,29 @@ available commands:
 const LS_OUTPUT = `
 README.txt        experience.log    skills.md
 projects/         connect.exe       gallery/
-resume.pdf        terminal.exe
+resume.pdf        terminal.exe      browser.exe
 `.trim();
 
 const ABOUT_TEXT = `
 name    : Hadiah Batool
-role    : CS Undergrad & Artist
-status  : building cool things ✦
-vibe    : pixel art, code, caffeine
+role    : CS Undergrad @ FAST-NUCES · Artist
+cgpa    : 3.59  |  batch 2024–2028
+intern  : AI & Simulation Testing @ NCRA-UAV Lab
+location: Islamabad, Pakistan
+vibe    : low-level code, pixel art, caffeine
 `.trim();
 
 const SKILLS_TEXT = `
-languages  : JavaScript, Python, C++
-frontend   : React, HTML, CSS
-tools      : Git, Figma, VS Code
-currently  : learning everything, always
+languages  : C, C++, Python, Java, x86 Assembly, PHP, JavaScript, SQL
+frameworks : SFML, Pygame, Matplotlib, Pandas, Pillow, JavaFX
+tools      : Linux (Ubuntu/WSL), Git, GitHub, Shell Scripting, SSMS
+concepts   : OOP, DSA, OS (IPC, Multithreading, POSIX), ML,
+             Database Design, Computer Architecture, AI
+notable    : DSA-Visualizer — 55 GitHub stars, 345k LinkedIn impressions
 `.trim();
+
+
+
 
 export default function TerminalWindow({ onOpen }) {
   const [lines,   setLines]   = useState([

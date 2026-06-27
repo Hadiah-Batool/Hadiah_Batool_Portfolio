@@ -13,6 +13,8 @@ import ProjectDetailWindow from "./components/window/ProjectsDetailWindow";
 import ArtGalleryWindow    from "./components/window/ArtWindow";
 import ResumeWindow        from "./components/window/Resume_Window";
 import TerminalWindow      from "./components/window/TerminalWindow";
+import BrowserWindow from "./components/window/BrowserWindow";
+
 
 import aboutIcon      from "./assets/Connect_Icon.png";
 import experienceIcon from "./assets/Docs_Folder.png";
@@ -21,6 +23,7 @@ import projectsIcon   from "./assets/Folder_icon.png";
 import contactIcon    from "./assets/Connect_Icon_v2.png";
 import artIcon        from "./assets/Art_Galery_Icon.png";
 import resumeIcon     from "./assets/File_icon_2.png";
+import browserIcon   from "./assets/Chrome_Icon.png"; 
 import terminalIcon from "./assets/Terminal_Icon.png";
 
 const INITIAL = {
@@ -32,6 +35,7 @@ const INITIAL = {
   art:        false,
   resume:     false,
   terminal:   false,
+  browser:    false,
 };
 
 export default function App() {
@@ -88,6 +92,7 @@ export default function App() {
   <DesktopIcon icon={artIcon}        label="gallery/"       onDoubleClick={() => open("art")}        />
   <DesktopIcon icon={resumeIcon}     label="resume.pdf"     onDoubleClick={() => open("resume")}     />
   <DesktopIcon icon={terminalIcon}   label="terminal.exe"   onDoubleClick={() => open("terminal")}   />
+  <DesktopIcon icon={browserIcon}    label="browser.exe"  onDoubleClick={() => open("browser")} />
 </div>
 
 
@@ -232,6 +237,21 @@ export default function App() {
           footerBg="#0d0d1a"
         >
           <TerminalWindow onOpen={open} />
+        </Window>
+      )}
+  {/* BROWSER WINDOW */}
+      {windows.browser && (
+        <Window
+          title="browser.exe"
+          onClose={() => close("browser")}
+          defaultPos={{ x: 140, y: 60 }}
+          width={580}
+          titleFrom="#1a1a2e"
+          titleTo="#3a3a5a"
+          bodyBg="#2d2d3d"
+          footerBg="#2d2d3d"
+        >
+          <BrowserWindow />
         </Window>
       )}
 
