@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import avatarIcon from "../assets/FACE.png";
 
 const BOOT_KEY = "hadiah_booted";
 
@@ -16,9 +17,9 @@ export default function BootScreen({ onDone }) {
   const [stepIdx,  setStepIdx]  = useState(0);
 
   useEffect(() => {
-    // ── BIOS screen → XP logo
+    // ── BIOS screen  XP logo
     const t1 = setTimeout(() => setPhase("xp"),      1800);
-    // ── XP logo → loading bar
+    // ── XP logo  loading bar
     const t2 = setTimeout(() => setPhase("bar"),     3000);
     // ── Fill bar in chunks
     const t3 = setTimeout(() => setBarWidth(30),     3200);
@@ -186,18 +187,26 @@ export default function BootScreen({ onDone }) {
         alignItems: "center", gap: "16px",
         animation: "fadeup 0.6s ease",
       }}>
-        {/* Avatar */}
-        <div style={{
-          width: "90px", height: "90px",
-          borderRadius: "50%",
-          border: "3px solid #5dade2",
-          background: "linear-gradient(135deg, #ce93d8, #90caf9)",
-          display: "flex", alignItems: "center", justifyContent: "center",
-          fontSize: "36px",
-          boxShadow: "0 0 24px rgba(93,173,226,0.4)",
-        }}>
-          👩‍💻
-        </div>
+      <div style={{
+        width:        "90px",
+        height:       "90px",
+        borderRadius: "12px",           // square-ish fits pixel art better than circle
+        border:       "3px solid #5dade2",
+        overflow:     "hidden",
+        boxShadow:    "0 0 24px rgba(93,173,226,0.4)",
+        imageRendering: "pixelated",    // keeps pixel art crisp, no blurring
+      }}>
+        <img
+          src={avatarIcon}
+          alt="avatar"
+          style={{
+            width:          "100%",
+            height:         "100%",
+            objectFit:      "cover",
+            imageRendering: "pixelated",
+          }}
+        />
+      </div>
 
         <div style={{
           fontFamily: "'Segoe UI', sans-serif",

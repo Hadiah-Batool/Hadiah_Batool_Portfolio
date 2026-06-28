@@ -18,6 +18,8 @@ import BrowserWindow       from "./components/window/BrowserWindow";
 import PaintWindow         from "./components/window/PaintWindow";
 import SnakeWindow         from "./components/window/Snake_Window";
 import NotepadWindow       from "./components/window/NotepadWindow";
+import DesktopPet from "./components/DesktopPet";
+
 
 import aboutIcon      from "./assets/Connect_Icon.png";
 import experienceIcon from "./assets/Docs_Folder.png";
@@ -334,7 +336,7 @@ const [booted, setBooted] = useState(
             <SnakeWindow />
           </Window>
         )}
-
+         <DesktopPet />
         {/* ══════════════════════════════
             TASKBAR
         ══════════════════════════════ */}
