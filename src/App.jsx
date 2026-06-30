@@ -31,7 +31,7 @@ import resumeIcon     from "./assets/File_icon_2.png";
 import browserIcon    from "./assets/Chrome_Icon.png";
 import terminalIcon   from "./assets/Terminal_Icon.png";
 import paintIcon      from "./assets/Paint_Icon.png";
-import snakeIcon      from "./assets/snake_Icon.png";
+import snakeIcon      from "./assets/snake_icon.png";
 import notepadIcon    from "./assets/Note_pad.png";
 
 const INITIAL = {
