@@ -1,7 +1,7 @@
 import { useState } from "react";
-import gmailIcon    from "../../assets/gmail_icon.png";
-import githubIcon   from "../../assets/github_icon.png";
-import linkedinIcon from "../../assets/linkedin_icon.png";
+import gmailIcon    from "../../assets/Gmail_icon.png";
+import githubIcon   from "../../assets/Github_ICon.png";
+import linkedinIcon from "../../assets/LinkedIn_Icon.png";
 
 // ── REPLACE THESE with your actual filenames ──────────────────
 import backIcon    from "../../assets/icons8-left-32.png";

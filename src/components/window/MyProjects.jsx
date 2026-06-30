@@ -1,6 +1,6 @@
 import { useState } from "react";
 import folderIcon from "../../assets/Folder_icon.png";
-import { PROJECTS } from "../../data/projects";
+import { PROJECTS } from "../../data/Projects";
 import { TAG_COLORS } from "../../data/Tag_Colors";
 
 function Tag({ label }) {
