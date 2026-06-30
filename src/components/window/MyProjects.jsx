@@ -1,4 +1,4 @@
-// src/components/windows/ProjectsWindow.jsx
+import { useState } from "react";
 import folderIcon from "../../assets/Folder_icon.png";
 import { PROJECTS } from "../../data/projects";
 import { TAG_COLORS } from "../../data/Tag_Colors";
@@ -18,33 +18,6 @@ function Tag({ label }) {
     }}>
       {label}
     </span>
-  );
-}
-
-export default function ProjectsWindow({ onOpenProject }) {
-  return (
-    <div style={{ fontFamily: "inherit" }}>
-
-      <pre style={{
-        fontSize: "8px", color: "#9090c0",
-        marginBottom: "14px", lineHeight: "1.5", fontFamily: "monospace",
-      }}>
-{`> projects/
-> [OK] ${PROJECTS.length} items found
-> double-click a folder to open`}
-      </pre>
-
-      {/* Folder grid */}
-      <div style={{
-        display:             "grid",
-        gridTemplateColumns: "repeat(3, 1fr)",
-        gap:                 "12px",
-      }}>
-        {PROJECTS.map((p) => (
-          <FolderItem key={p.id} project={p} onOpen={onOpenProject} />
-        ))}
-      </div>
-    </div>
   );
 }
 
@@ -70,7 +43,6 @@ function FolderItem({ project, onOpen }) {
         userSelect:      "none",
       }}
     >
-      {/* Folder icon with accent tint */}
       <div style={{ position: "relative" }}>
         <img
           src={folderIcon}
@@ -82,7 +54,6 @@ function FolderItem({ project, onOpen }) {
             filter:         `drop-shadow(0 2px 4px ${project.color}66)`,
           }}
         />
-        {/* Year badge */}
         <span style={{
           position:        "absolute",
           bottom:          "-2px",
@@ -100,7 +71,6 @@ function FolderItem({ project, onOpen }) {
         </span>
       </div>
 
-      {/* Name */}
       <span style={{
         fontSize:   "8px",
         color:      "#3a2a5a",
@@ -112,7 +82,6 @@ function FolderItem({ project, onOpen }) {
         {project.folder}
       </span>
 
-      {/* Tags preview — first 2 only */}
       <div style={{ display: "flex", gap: "3px", flexWrap: "wrap", justifyContent: "center" }}>
         {project.tags.slice(0, 2).map((t) => <Tag key={t} label={t} />)}
       </div>
@@ -120,5 +89,27 @@ function FolderItem({ project, onOpen }) {
   );
 }
 
-// Need useState for FolderItem hover
-import { useState } from "react";
+export default function ProjectsWindow({ onOpenProject }) {
+  return (
+    <div style={{ fontFamily: "inherit" }}>
+      <pre style={{
+        fontSize: "8px", color: "#9090c0",
+        marginBottom: "14px", lineHeight: "1.5", fontFamily: "monospace",
+      }}>
+{`> projects/
+> [OK] ${PROJECTS.length} items found
+> double-click a folder to open`}
+      </pre>
+
+      <div style={{
+        display:             "grid",
+        gridTemplateColumns: "repeat(3, 1fr)",
+        gap:                 "12px",
+      }}>
+        {PROJECTS.map((p) => (
+          <FolderItem key={p.id} project={p} onOpen={onOpenProject} />
+        ))}
+      </div>
+    </div>
+  );
+}

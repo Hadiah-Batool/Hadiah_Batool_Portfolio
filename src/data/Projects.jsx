@@ -3,6 +3,25 @@ import indicium2 from "../assets/screenshots/Indicium_SS/home.png";
 import indicium3 from "../assets/screenshots/Indicium_SS/cases.png";
 import indicium4 from "../assets/screenshots/Indicium_SS/evidence.png";
 
+import chrono1 from "../assets/screenshots/Chrono_Trigger_SS/chrono_1.png";
+import chrono2 from "../assets/screenshots/Chrono_Trigger_SS/chrono_2.png";
+import chrono3 from "../assets/screenshots/Chrono_Trigger_SS/chrono_3.png";
+import chrono4 from "../assets/screenshots/Chrono_Trigger_SS/chrono_4.png";
+import chrono5 from "../assets/screenshots/Chrono_Trigger_SS/chrono_5.png";
+import chrono6 from "../assets/screenshots/Chrono_Trigger_SS/chrono_6.png";
+
+import dsa1 from "../assets/screenshots/DSA_Visualizer_SS/DSA_V1.png";
+import dsa2 from "../assets/screenshots/DSA_Visualizer_SS/DSA_V2.png";
+import dsa3 from "../assets/screenshots/DSA_Visualizer_SS/DSA_V3.png";
+import dsa4 from "../assets/screenshots/DSA_Visualizer_SS/DSA_V4.png";
+import dsa5 from "../assets/screenshots/DSA_Visualizer_SS/DSA_V5.png";
+import dsa6 from "../assets/screenshots/DSA_Visualizer_SS/DSA_V6.png";
+
+import sonic_1 from "../assets/screenshots/Sonic_SS/Sonic_1.jpeg"
+import sonic_2 from "../assets/screenshots/Sonic_SS/Sonic_2.jpeg"
+import sonic_3 from "../assets/screenshots/Sonic_SS/Sonic_3.jpeg"
+import sonic_4 from "../assets/screenshots/Sonic_SS/Sonic_4.jpeg"
+
 
 
 
@@ -41,7 +60,7 @@ export const PROJECTS = [
     tags:   ["C++", "SFML", "POSIX", "Linux"],
     year:   "2026",
     github: "https://github.com/Hadiah-Batool/Chrono_Rift",
-    shots:  [],
+    shots:  [chrono1, chrono2, chrono3, chrono4, chrono5, chrono6],
   },
   {
     id:     "dsavisualizer",
@@ -53,7 +72,7 @@ export const PROJECTS = [
     tags:   ["Python", "Pygame", "Aseprite"],
     year:   "2025",
     github: "https://github.com/Hadiah-Batool/DSA-Visualizer",
-    shots:  [],
+    shots:  [dsa1, dsa2, dsa3, dsa4, dsa5, dsa6], 
   },
   {
     id:     "sonic",
@@ -65,30 +84,7 @@ export const PROJECTS = [
     tags:   ["C++", "SFML"],
     year:   "2025",
     github: "https://github.com/Hashimk101/OOP_Project",
-    shots:  [],
+    shots:  [sonic_1, sonic_2, sonic_3, sonic_4],
   },
-  {
-    id:     "mario",
-    name:   "Super Mario",
-    folder: "mario/",
-    color:  "#ffcc80",
-    desc:   "2D Platformer in Assembly",
-    detail: "Side-scrolling platformer in MASM with real-time keyboard polling, screen-buffer refreshes, and collision logic — entirely in low-level x86 Assembly.",
-    tags:   ["x86 Assembly", "MASM", "Irvine32"],
-    year:   "2025",
-    github: "https://github.com/HadiahBatool/Mario",
-    shots:  [],
-  },
-  {
-    id:     "smartcity",
-    name:   "Smart City",
-    folder: "smart-city/",
-    color:  "#ce93d8",
-    desc:   "City Simulation Engine",
-    detail: "Full-scale city simulation using manual memory management and raw pointer arithmetic. Zero STL usage throughout.",
-    tags:   ["C++", "SFML"],
-    year:   "2025",
-    github: "https://github.com/Hashimk101/Smart-City-DS-Project",
-    shots:  [],
-  },
+
 ];

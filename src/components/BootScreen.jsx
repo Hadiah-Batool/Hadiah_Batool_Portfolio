@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
 import avatarIcon from "../assets/FACE.png";
+import { playLogin, unlockAudio } from "../utils/sound";
 
 const BOOT_KEY = "hadiah_booted";
 
@@ -12,34 +13,27 @@ const LOAD_STEPS = [
 ];
 
 export default function BootScreen({ onDone }) {
-  const [phase,    setPhase]    = useState("bios");   // bios | xp | bar | welcome | done
+  const [phase,    setPhase]    = useState("bios");
   const [barWidth, setBarWidth] = useState(0);
   const [stepIdx,  setStepIdx]  = useState(0);
 
   useEffect(() => {
-    // ── BIOS screen  XP logo
     const t1 = setTimeout(() => setPhase("xp"),      1800);
-    // ── XP logo  loading bar
     const t2 = setTimeout(() => setPhase("bar"),     3000);
-    // ── Fill bar in chunks
     const t3 = setTimeout(() => setBarWidth(30),     3200);
     const t4 = setTimeout(() => setBarWidth(55),     3700);
     const t5 = setTimeout(() => setBarWidth(75),     4300);
     const t6 = setTimeout(() => setBarWidth(92),     4900);
     const t7 = setTimeout(() => setBarWidth(100),    5400);
-    // ── Welcome screen
     const t8 = setTimeout(() => setPhase("welcome"), 5800);
-    // ── Done
     const t9 = setTimeout(() => {
       sessionStorage.setItem(BOOT_KEY, "1");
-
       onDone();
     }, 7400);
 
     return () => [t1,t2,t3,t4,t5,t6,t7,t8,t9].forEach(clearTimeout);
   }, [onDone]);
 
-  // Cycle through load step text
   useEffect(() => {
     if (phase !== "bar") return;
     const iv = setInterval(() => {
@@ -63,10 +57,9 @@ export default function BootScreen({ onDone }) {
         <div style={{ color: "#ffff55" }}>Loading boot sector... OK</div>
         <br />
         <div style={{ color: "#55ff55", animation: "blink 1s step-end infinite" }}>
-          Press any key to continue_ 
+          Press any key to continue_
         </div>
       </div>
-
       <style>{`
         @keyframes blink {
           0%, 100% { opacity: 1; }
@@ -79,11 +72,9 @@ export default function BootScreen({ onDone }) {
   // ── XP Logo ───────────────────────────────────────────────
   if (phase === "xp") return (
     <div style={{ ...fullscreen("#000000"), alignItems: "center", justifyContent: "center", gap: "24px" }}>
-      {/* Logo */}
       <div style={{ display: "flex", alignItems: "center", gap: "16px" }}>
-        {/* Windows flag */}
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "3px", width: "52px", height: "52px" }}>
-          {["#f25022","#7fba00","#00a4ef","#ffb900"].map(c => (
+          {["#ff13f0","#7fba00","#00a4ef","#ffb900"].map(c => (
             <div key={c} style={{ background: c, borderRadius: "2px" }} />
           ))}
         </div>
@@ -108,20 +99,15 @@ export default function BootScreen({ onDone }) {
           </div>
         </div>
       </div>
-
-      <style>{`
-        @keyframes xpfade { from { opacity:0; transform:scale(0.95); } to { opacity:1; transform:scale(1); } }
-      `}</style>
     </div>
   );
 
   // ── Loading bar ───────────────────────────────────────────
   if (phase === "bar") return (
     <div style={{ ...fullscreen("#000000"), alignItems: "center", justifyContent: "center", gap: "48px" }}>
-      {/* Logo small */}
       <div style={{ display: "flex", alignItems: "center", gap: "12px" }}>
         <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2px", width: "32px", height: "32px" }}>
-          {["#f25022","#7fba00","#00a4ef","#ffb900"].map(c => (
+          {["#ff13f0","#7fba00","#00a4ef","#ffb900"].map(c => (
             <div key={c} style={{ background: c, borderRadius: "1px" }} />
           ))}
         </div>
@@ -130,7 +116,6 @@ export default function BootScreen({ onDone }) {
         </span>
       </div>
 
-      {/* XP-style segmented bar */}
       <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px" }}>
         <div style={{
           width: "220px", height: "14px",
@@ -141,13 +126,13 @@ export default function BootScreen({ onDone }) {
           padding: "2px",
         }}>
           <div style={{
-            height:     "100%",
-            width:      `${barWidth}%`,
+            height:       "100%",
+            width:        `${barWidth}%`,
             borderRadius: "5px",
-            background: "linear-gradient(90deg, #1a6ebd, #4db8ff, #1a6ebd)",
+            background:   "linear-gradient(90deg, #1a6ebd, #4db8ff, #1a6ebd)",
             backgroundSize: "200% 100%",
-            animation:  "shimmer 1.2s linear infinite",
-            transition: "width 0.4s ease",
+            animation:    "shimmer 1.2s linear infinite",
+            transition:   "width 0.4s ease",
           }} />
         </div>
         <div style={{
@@ -171,7 +156,7 @@ export default function BootScreen({ onDone }) {
   if (phase === "welcome") return (
     <div style={{
       ...fullscreen("linear-gradient(135deg, #1a3a6b 0%, #0d1b3e 100%)"),
-      alignItems: "center", justifyContent: "center", gap: "0",
+      alignItems: "center", justifyContent: "center",
     }}>
       {/* Top bar */}
       <div style={{
@@ -187,26 +172,21 @@ export default function BootScreen({ onDone }) {
         alignItems: "center", gap: "16px",
         animation: "fadeup 0.6s ease",
       }}>
-      <div style={{
-        width:        "90px",
-        height:       "90px",
-        borderRadius: "12px",           // square-ish fits pixel art better than circle
-        border:       "3px solid #5dade2",
-        overflow:     "hidden",
-        boxShadow:    "0 0 24px rgba(93,173,226,0.4)",
-        imageRendering: "pixelated",    // keeps pixel art crisp, no blurring
-      }}>
-        <img
-          src={avatarIcon}
-          alt="avatar"
-          style={{
-            width:          "100%",
-            height:         "100%",
-            objectFit:      "cover",
-            imageRendering: "pixelated",
-          }}
-        />
-      </div>
+        <div style={{
+          width:          "90px",
+          height:         "90px",
+          borderRadius:   "12px",
+          border:         "3px solid #5dade2",
+          overflow:       "hidden",
+          boxShadow:      "0 0 24px rgba(93,173,226,0.4)",
+          imageRendering: "pixelated",
+        }}>
+          <img
+            src={avatarIcon}
+            alt="avatar"
+            style={{ width: "100%", height: "100%", objectFit: "cover", imageRendering: "pixelated" }}
+          />
+        </div>
 
         <div style={{
           fontFamily: "'Segoe UI', sans-serif",
@@ -227,25 +207,29 @@ export default function BootScreen({ onDone }) {
           CS @ FAST-NUCES
         </div>
 
-        {/* Click to enter */}
+        {/* Click to enter — plays login chime */}
         <div
-          onClick={onDone}
-          style={{
-            marginTop:   "24px",
-            padding:     "10px 32px",
-            background:  "rgba(255,255,255,0.1)",
-            border:      "1px solid rgba(255,255,255,0.3)",
-            borderRadius: "4px",
-            color:       "#ffffff",
-            fontFamily:  "'Segoe UI', sans-serif",
-            fontSize:    "13px",
-            cursor:      "pointer",
-            letterSpacing: "1px",
-            backdropFilter: "blur(4px)",
-            transition:  "background 0.2s",
+          onClick={() => {
+            unlockAudio();
+            playLogin();
+            setTimeout(onDone, 500); // let chime play before transition
           }}
-          onMouseEnter={e => e.target.style.background = "rgba(255,255,255,0.2)"}
-          onMouseLeave={e => e.target.style.background = "rgba(255,255,255,0.1)"}
+          style={{
+            marginTop:      "24px",
+            padding:        "10px 32px",
+            background:     "rgba(255,255,255,0.1)",
+            border:         "1px solid rgba(255,255,255,0.3)",
+            borderRadius:   "4px",
+            color:          "#ffffff",
+            fontFamily:     "'Segoe UI', sans-serif",
+            fontSize:       "13px",
+            cursor:         "pointer",
+            letterSpacing:  "1px",
+            backdropFilter: "blur(4px)",
+            transition:     "background 0.2s",
+          }}
+          onMouseEnter={e => e.currentTarget.style.background = "rgba(255,255,255,0.2)"}
+          onMouseLeave={e => e.currentTarget.style.background = "rgba(255,255,255,0.1)"}
         >
           Click to enter →
         </div>
@@ -253,13 +237,13 @@ export default function BootScreen({ onDone }) {
 
       {/* Bottom bar */}
       <div style={{
-        position: "absolute", bottom: 0, left: 0, right: 0,
-        height: "40px",
+        position:   "absolute", bottom: 0, left: 0, right: 0,
+        height:     "40px",
         background: "linear-gradient(90deg, #1a5276, #2980b9, #1a5276)",
-        borderTop: "1px solid #5dade2",
-        display: "flex", alignItems: "center",
+        borderTop:  "1px solid #5dade2",
+        display:    "flex", alignItems: "center",
         justifyContent: "flex-end",
-        padding: "0 20px",
+        padding:    "0 20px",
         fontFamily: "monospace", fontSize: "10px", color: "#7ec8e3",
       }}>
         HadiahOS Professional — Build 2026
@@ -277,13 +261,13 @@ export default function BootScreen({ onDone }) {
   return null;
 }
 
-// ── helper ──────────────────────────────────────────────────
+// ── helper ────────────────────────────────────────────────────
 const fullscreen = (bg) => ({
-  position:       "fixed",
-  inset:          0,
-  background:     bg,
-  display:        "flex",
-  flexDirection:  "column",
-  zIndex:         9999,
-  overflow:       "hidden",
+  position:      "fixed",
+  inset:         0,
+  background:    bg,
+  display:       "flex",
+  flexDirection: "column",
+  zIndex:        9999,
+  overflow:      "hidden",
 });

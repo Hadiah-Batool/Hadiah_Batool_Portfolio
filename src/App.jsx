@@ -1,9 +1,8 @@
-// src/App.jsx
 import { useState } from "react";
 import Window              from "./components/Windows";
 import Taskbar             from "./components/Taskbar";
 import DesktopIcon         from "./components/DesktopIcon";
-import BootScreen          from "./components/BootScreen";     
+import BootScreen          from "./components/BootScreen";
 
 import AboutWindow         from "./components/window/AboutWindow";
 import ExperienceWindow    from "./components/window/ExperienceWindow";
@@ -18,8 +17,9 @@ import BrowserWindow       from "./components/window/BrowserWindow";
 import PaintWindow         from "./components/window/PaintWindow";
 import SnakeWindow         from "./components/window/Snake_Window";
 import NotepadWindow       from "./components/window/NotepadWindow";
-import DesktopPet from "./components/DesktopPet";
+import DesktopPet          from "./components/DesktopPet";
 
+import { unlockAudio, playStartup, playClick, playClose } from "./utils/sound";
 
 import aboutIcon      from "./assets/Connect_Icon.png";
 import experienceIcon from "./assets/Docs_Folder.png";
@@ -50,21 +50,29 @@ const INITIAL = {
 };
 
 export default function App() {
-  // ── Boot state — skip if already visited ──────────────────
-const [booted, setBooted] = useState(
-  () => sessionStorage.getItem("hadiah_booted") === "1"
-);
+  // ── Boot state ────────────────────────────────────────────
+  const [booted, setBooted] = useState(
+    () => sessionStorage.getItem("hadiah_booted") === "1"
+  );
 
   const [windows,        setWindows]        = useState(INITIAL);
   const [projectWindows, setProjectWindows] = useState([]);
 
+  // ── Boot done — unlock audio, play startup chime ──────────
+  const handleBooted = () => {
+    unlockAudio();
+    setBooted(true);
+    setTimeout(playStartup, 300);
+  };
+
   // ── Window controls ───────────────────────────────────────
-  const open  = (key) => setWindows((w) => ({ ...w, [key]: true  }));
-  const close = (key) => setWindows((w) => ({ ...w, [key]: false }));
-  const focus = (key) => setWindows((w) => ({ ...w, [key]: true  }));
+  const open  = (key) => { playClick(); setWindows((w) => ({ ...w, [key]: true  })); };
+  const close = (key) => { playClose(); setWindows((w) => ({ ...w, [key]: false })); };
+  const focus = (key) => {              setWindows((w) => ({ ...w, [key]: true  })); };
 
   // ── Project detail controls ───────────────────────────────
   const openProject = (project) => {
+    playClick();
     if (projectWindows.find((w) => w.project.id === project.id)) return;
     const offset = projectWindows.length * 24;
     setProjectWindows((prev) => [
@@ -74,6 +82,7 @@ const [booted, setBooted] = useState(
   };
 
   const closeProject = (id) => {
+    playClose();
     setProjectWindows((prev) => prev.filter((w) => w.project.id !== id));
   };
 
@@ -81,23 +90,19 @@ const [booted, setBooted] = useState(
     <>
       {/* ══════════════════════════════
           BOOT SCREEN
-          Sits above everything, removes
-          itself once onDone fires
       ══════════════════════════════ */}
       {!booted && (
-        <BootScreen onDone={() => setBooted(true)} />
+        <BootScreen onDone={handleBooted} />
       )}
 
       {/* ══════════════════════════════
           DESKTOP
-          Hidden behind boot screen,
-          fully loaded and ready
       ══════════════════════════════ */}
       <div style={{
         position:   "fixed",
         inset:      0,
         overflow:   "hidden",
-        visibility: booted ? "visible" : "hidden",  // ← loads silently, no flash
+        visibility: booted ? "visible" : "hidden",
         backgroundImage: `
           linear-gradient(rgba(255,255,255,0.5) 1.5px, transparent 1.5px),
           linear-gradient(90deg, rgba(255,255,255,0.5) 1.5px, transparent 1.5px),
@@ -336,7 +341,9 @@ const [booted, setBooted] = useState(
             <SnakeWindow />
           </Window>
         )}
-         <DesktopPet />
+
+        <DesktopPet />
+
         {/* ══════════════════════════════
             TASKBAR
         ══════════════════════════════ */}

@@ -1,8 +1,14 @@
-// src/components/DesktopIcon.jsx
+
+
 export default function DesktopIcon({ icon, label, onDoubleClick }) {
+  const handleDoubleClick = () => {
+    window.dispatchEvent(new CustomEvent("iconOpen"));
+    onDoubleClick?.();
+  };
+
   return (
     <div
-      onDoubleClick={onDoubleClick}
+      onDoubleClick={handleDoubleClick}
       style={{
         display: "flex",
         flexDirection: "column",
@@ -15,14 +21,9 @@ export default function DesktopIcon({ icon, label, onDoubleClick }) {
         userSelect: "none",
         transition: "background 0.1s",
       }}
-      onMouseEnter={(e) =>
-        (e.currentTarget.style.background = "rgba(200,180,255,0.35)")
-      }
-      onMouseLeave={(e) =>
-        (e.currentTarget.style.background = "transparent")
-      }
+      onMouseEnter={(e) => (e.currentTarget.style.background = "rgba(200,180,255,0.35)")}
+      onMouseLeave={(e) => (e.currentTarget.style.background = "transparent")}
     >
-      {/* Icon image */}
       <img
         src={icon}
         alt={label}
@@ -34,8 +35,6 @@ export default function DesktopIcon({ icon, label, onDoubleClick }) {
           filter: "drop-shadow(2px 2px 0px rgba(0,0,0,0.25))",
         }}
       />
-
-      {/* Label */}
       <span
         style={{
           fontSize: "9px",

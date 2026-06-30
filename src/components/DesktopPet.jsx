@@ -13,7 +13,7 @@ const SPRITES = {
   excited: { src: spriteExcited, frameW: 280, frameH: 222, frames: 4, sheetW: 280 * 4, sheetH: 222 },
 };
 
-const SCALE     = 0.30;
+const SCALE     = .40;
 const SPEED     = 2.5;
 const FPS       = 100;
 const TASKBAR_H = 48;

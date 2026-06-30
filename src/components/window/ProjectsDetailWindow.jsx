@@ -1,4 +1,3 @@
-// src/components/window/ProjectDetailWindow.jsx
 import { useState } from "react";
 import { TAG_COLORS } from "../../data/Tag_Colors";
 import githubIcon from "../../assets/GitHub_ICon.png";
@@ -7,8 +6,8 @@ function Tag({ label }) {
   const c = TAG_COLORS[label] ?? { bg: "#f3f0ff", border: "#9090c0", text: "#3a2a5a" };
   return (
     <span style={{
-      fontSize:        "10px",       // was 8px
-      padding:         "4px 11px",   // was 3px 9px
+      fontSize:        "10px",
+      padding:         "4px 11px",
       backgroundColor: c.bg,
       border:          `1px solid ${c.border}`,
       borderRadius:    "10px",
@@ -22,6 +21,7 @@ function Tag({ label }) {
 
 function ScreenshotCarousel({ shots, color }) {
   const [current, setCurrent] = useState(0);
+  const [loaded,  setLoaded]  = useState(false);
 
   if (!shots || shots.length === 0) {
     return (
@@ -34,7 +34,7 @@ function ScreenshotCarousel({ shots, color }) {
         textAlign:       "center",
       }}>
         <span style={{ fontSize: "10px", color: "rgba(144,144,192,0.45)", fontFamily: "monospace" }}>
-          screenshots/ — coming soon
+          screenshots not available — check GitHub for details
         </span>
       </div>
     );
@@ -52,64 +52,45 @@ function ScreenshotCarousel({ shots, color }) {
         screenshots/ ({current + 1} of {shots.length})
       </span>
 
-      {/* Main image */}
-      <div style={{ position: "relative", borderRadius: "8px", overflow: "hidden", marginBottom: "8px" }}>
+      {/* ── Image container — grows with image, never clips ── */}
+      <div style={{
+        position:     "relative",
+        borderRadius: "8px",
+        overflow:     "hidden",
+        marginBottom: "8px",
+        border:       `1.5px solid ${color}55`,
+        background:   "rgba(144,144,192,0.06)",
+        // min height while loading so buttons don't collapse
+        minHeight:    loaded ? "unset" : "160px",
+        display:      "flex",
+        alignItems:   "center",
+        justifyContent: "center",
+      }}>
         <img
+          key={shots[current]}           // remount on slide change → re-triggers onLoad
           src={shots[current]}
           alt={`screenshot ${current + 1}`}
+          onLoad={() => setLoaded(true)}
           style={{
             width:        "100%",
-            height:       "240px",      // was 160px
-            objectFit:    "cover",
+            height:       "auto",        // ← natural height, no crop
+            maxHeight:    "420px",       // ← cap so huge images don't go infinite
+            objectFit:    "contain",     // ← never crop, letterbox instead
             display:      "block",
-            border:       `1.5px solid ${color}55`,
-            borderRadius: "8px",
+            borderRadius: "6px",
           }}
         />
 
+        {/* Prev / Next arrows */}
         {shots.length > 1 && (
           <>
             <button
-              onClick={() => setCurrent((c) => (c - 1 + shots.length) % shots.length)}
-              style={{
-                position:       "absolute",
-                left:           "8px",
-                top:            "50%",
-                transform:      "translateY(-50%)",
-                background:     "rgba(0,0,0,0.45)",
-                border:         "none",
-                color:          "white",
-                borderRadius:   "6px",
-                width:          "28px",   // was 22px
-                height:         "28px",
-                cursor:         "pointer",
-                fontSize:       "16px",   // was 12px
-                display:        "flex",
-                alignItems:     "center",
-                justifyContent: "center",
-                lineHeight:     1,
-              }}
+              onClick={() => { setLoaded(false); setCurrent((c) => (c - 1 + shots.length) % shots.length); }}
+              style={arrowBtn("left")}
             >‹</button>
             <button
-              onClick={() => setCurrent((c) => (c + 1) % shots.length)}
-              style={{
-                position:       "absolute",
-                right:          "8px",
-                top:            "50%",
-                transform:      "translateY(-50%)",
-                background:     "rgba(0,0,0,0.45)",
-                border:         "none",
-                color:          "white",
-                borderRadius:   "6px",
-                width:          "28px",
-                height:         "28px",
-                cursor:         "pointer",
-                fontSize:       "16px",
-                display:        "flex",
-                alignItems:     "center",
-                justifyContent: "center",
-                lineHeight:     1,
-              }}
+              onClick={() => { setLoaded(false); setCurrent((c) => (c + 1) % shots.length); }}
+              style={arrowBtn("right")}
             >›</button>
           </>
         )}
@@ -121,7 +102,7 @@ function ScreenshotCarousel({ shots, color }) {
           {shots.map((_, i) => (
             <button
               key={i}
-              onClick={() => setCurrent(i)}
+              onClick={() => { setLoaded(false); setCurrent(i); }}
               style={{
                 width:           i === current ? "20px" : "8px",
                 height:          "8px",
@@ -140,6 +121,27 @@ function ScreenshotCarousel({ shots, color }) {
   );
 }
 
+// ── Arrow button style helper ──────────────────────────────────
+const arrowBtn = (side) => ({
+  position:       "absolute",
+  [side]:         "8px",
+  top:            "50%",
+  transform:      "translateY(-50%)",
+  background:     "rgba(0,0,0,0.5)",
+  border:         "none",
+  color:          "white",
+  borderRadius:   "6px",
+  width:          "28px",
+  height:         "28px",
+  cursor:         "pointer",
+  fontSize:       "16px",
+  display:        "flex",
+  alignItems:     "center",
+  justifyContent: "center",
+  lineHeight:     1,
+  zIndex:         2,
+});
+
 export default function ProjectDetailWindow({ project }) {
   const [btnHover, setBtnHover] = useState(false);
 
@@ -148,7 +150,7 @@ export default function ProjectDetailWindow({ project }) {
 
       {/* Accent bar */}
       <div style={{
-        height:       "4px",          // was 3px
+        height:       "4px",
         background:   `linear-gradient(to right, ${project.color}, transparent)`,
         borderRadius: "2px",
         marginBottom: "16px",
@@ -162,7 +164,7 @@ export default function ProjectDetailWindow({ project }) {
         marginBottom:   "8px",
       }}>
         <h2 style={{
-          fontSize:   "20px",         // was 15px
+          fontSize:   "20px",
           fontWeight: "bold",
           color:      "#3a2a5a",
           margin:     0,
@@ -171,7 +173,7 @@ export default function ProjectDetailWindow({ project }) {
           {project.name}
         </h2>
         <span style={{
-          fontSize:        "10px",    // was 8px
+          fontSize:        "10px",
           color:           "#9090c0",
           backgroundColor: "rgba(144,144,192,0.15)",
           padding:         "3px 10px",
@@ -188,7 +190,7 @@ export default function ProjectDetailWindow({ project }) {
 
       {/* Short desc */}
       <p style={{
-        fontSize:   "11px",           // was 9px
+        fontSize:   "11px",
         color:      project.color,
         fontWeight: "bold",
         fontFamily: "monospace",
@@ -199,7 +201,7 @@ export default function ProjectDetailWindow({ project }) {
 
       {/* Detail */}
       <p style={{
-        fontSize:   "11px",           // was 9px
+        fontSize:   "11px",
         color:      "#5a4a7a",
         lineHeight: "1.9",
         margin:     "0 0 18px 0",
@@ -213,7 +215,7 @@ export default function ProjectDetailWindow({ project }) {
       {/* Tags */}
       <div style={{ marginBottom: "20px" }}>
         <span style={{
-          fontSize:     "10px",       // was 8px
+          fontSize:     "10px",
           color:        "#9090c0",
           fontFamily:   "monospace",
           display:      "block",
@@ -237,11 +239,11 @@ export default function ProjectDetailWindow({ project }) {
           display:         "inline-flex",
           alignItems:      "center",
           gap:             "9px",
-          padding:         "10px 20px",   // was 8px 16px
+          padding:         "10px 20px",
           backgroundColor: btnHover ? project.color : "transparent",
           border:          `2px solid ${project.color}`,
           borderRadius:    "8px",
-          fontSize:        "11px",        // was 9px
+          fontSize:        "11px",
           color:           btnHover ? "white" : project.color,
           textDecoration:  "none",
           fontFamily:      "monospace",
@@ -252,11 +254,7 @@ export default function ProjectDetailWindow({ project }) {
         <img
           src={githubIcon}
           alt="github"
-          style={{
-            width:      "24px",          
-            height:     "24px",
-            transition: "filter 0.15s",
-          }}
+          style={{ width: "24px", height: "24px", transition: "filter 0.15s" }}
         />
         view on github →
       </a>
