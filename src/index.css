@@ -9,6 +9,7 @@
 * {
   box-sizing: border-box;
   image-rendering: pixelated;
+  cursor: url('../public/default_arrow.cur'), auto !important;
 }
 
 /* ── Body baseline ── */
