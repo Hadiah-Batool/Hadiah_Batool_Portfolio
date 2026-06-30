@@ -1,25 +1,14 @@
 // src/components/windows/ExperienceWindow.jsx
 export default function ExperienceWindow() {
   const entries = [
-    {
-      role:     "AI & Simulation Testing Research Intern",
-      company:  "NCRA-UAV Dependability Lab",
-      type:     "Internship · Hybrid",
-      period:   "Jun 2026 — Present",
-      location: "Islamabad, Pakistan",
-      bullets: [
-        "AI and simulation testing research at a UAV dependability lab",
-        "Hybrid role — ongoing",
-      ],
-    },
+
     {
       role:     "Startup & Innovation Intern",
       company:  "Karvaan-e-Hunar 2026",
       type:     " Internship",
-      period:   "July 2026 · 6 Weeks",
+      period:   "29 June 2026 · 6 Weeks",
       location: "Pakistan",
       bullets: [
-        "Selected among 15–25 interns nationwide",
         "6 company visits across Pakistan's startup ecosystem",
         "Delivering a product MVP by end of program",
       ],
@@ -32,7 +21,6 @@ export default function ExperienceWindow() {
       location: "FAST-NUCES, Islamabad",
       bullets: [
         "Organised technical seminars and workshops",
-        "Managed speaker coordination and student outreach",
       ],
     },
     {
@@ -42,8 +30,8 @@ export default function ExperienceWindow() {
       period:   "2024 — 2025",
       location: "Islamabad, Pakistan",
       bullets: [
-        "Taught interactive lessons at an underprivileged school",
-        "Part of NUCES's community engagement course",
+        "Taught interactive lessons at an underprivileged school and did fun activities with students",
+        "Part of FAST's community engagement course",
       ],
     },
   ];

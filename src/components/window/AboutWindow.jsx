@@ -29,7 +29,7 @@ export default function AboutWindow() {
       }}>
         <p>Islamabad, Pakistan</p>
         <p>BS Computer Science — FAST-NUCES (2024–2028)</p>
-        <p>CGPA 3.59 · Dean's List x3</p>
+        <p>Dean's List x3</p>
         <p>Open to internships and collabs</p>
       </div>
 
