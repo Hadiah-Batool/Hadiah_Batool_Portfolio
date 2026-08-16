@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { Analytics } from "@vercel/analytics/react";
+import { SpeedInsights } from "@vercel/speed-insights/react";
 import Window              from "./components/Windows";
 import Taskbar             from "./components/Taskbar";
 import DesktopIcon         from "./components/DesktopIcon";
@@ -350,6 +352,8 @@ export default function App() {
         <Taskbar windows={windows} onOpen={open} onFocus={focus} />
 
       </div>
+      <Analytics />
+      <SpeedInsights />
     </>
   );
 }

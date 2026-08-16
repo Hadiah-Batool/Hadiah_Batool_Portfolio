@@ -1,4 +1,5 @@
 import { useState, useEffect, useRef } from "react";
+import VisitorCounter from "./VisitorCounter";
 
 // ── App icons ──────────────────────────────────────────────────
 import aboutIcon      from "../assets/Connect_Icon.png";
@@ -399,6 +400,9 @@ export default function Taskbar({ windows, onOpen, onFocus }) {
           <TrayBtn title="Messages" onClick={() => setMsgOpen((v) => !v)}>
             <img src={messagesIcon} alt="messages" style={trayIconStyle} />
           </TrayBtn>
+
+          {/* Visitor Counter */}
+          <VisitorCounter />
 
           {/* Divider */}
           <div style={{ width: "1px", height: "16px", backgroundColor: "rgba(144,144,192,0.5)", margin: "0 2px" }} />
