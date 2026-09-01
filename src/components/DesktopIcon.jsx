@@ -28,9 +28,12 @@ export default function DesktopIcon({ icon, label, onDoubleClick }) {
         src={icon}
         alt={label}
         draggable={false}
+        width={48}
+        height={48}
         style={{
           width: "48px",
           height: "48px",
+          objectFit: "contain",
           imageRendering: "pixelated",
           filter: "drop-shadow(2px 2px 0px rgba(0,0,0,0.25))",
         }}

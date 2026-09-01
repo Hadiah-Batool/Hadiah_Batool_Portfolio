@@ -381,6 +381,7 @@ export default function Taskbar({ windows, onOpen, onFocus }) {
           gap:             "4px",
           height:          "28px",
           padding:         "0 8px",
+          minWidth:        "200px",
           backgroundColor: "rgba(100,90,160,0.25)",
           border:          "1px solid rgba(144,144,192,0.4)",
           borderRadius:    "4px",

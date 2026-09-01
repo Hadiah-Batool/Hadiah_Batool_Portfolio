@@ -5,47 +5,17 @@ export default function VisitorCounter() {
     const cached = localStorage.getItem("y2k_visitor_count");
     return cached ? parseInt(cached, 10) : 1337;
   });
-  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
-    let isMounted = true;
-
-    async function fetchVisitorCount() {
-      try {
-        // Fetch or increment visit count from counterapi.dev
-        const res = await fetch("https://api.counterapi.dev/v1/hadiah_portfolio/visits/up");
-        if (res.ok) {
-          const data = await res.json();
-          if (data && typeof data.count === "number" && isMounted) {
-            setCount(data.count);
-            localStorage.setItem("y2k_visitor_count", data.count.toString());
-            setLoading(false);
-            return;
-          }
-        }
-      } catch (e) {
-        console.warn("Counter API offline or rate limited, using local increment fallback.");
-      }
-
-      // Fallback: local session-based counter increment if API unreachable
-      if (isMounted) {
-        const hasVisited = sessionStorage.getItem("y2k_session_counted");
-        let current = parseInt(localStorage.getItem("y2k_visitor_count") || "1337", 10);
-        if (!hasVisited) {
-          current += 1;
-          sessionStorage.setItem("y2k_session_counted", "1");
-          localStorage.setItem("y2k_visitor_count", current.toString());
-        }
-        setCount(current);
-        setLoading(false);
-      }
+    // Local session-based counter (counterapi.dev is permanently gone — 410)
+    const hasVisited = sessionStorage.getItem("y2k_session_counted");
+    let current = parseInt(localStorage.getItem("y2k_visitor_count") || "1337", 10);
+    if (!hasVisited) {
+      current += 1;
+      sessionStorage.setItem("y2k_session_counted", "1");
+      localStorage.setItem("y2k_visitor_count", current.toString());
     }
-
-    fetchVisitorCount();
-
-    return () => {
-      isMounted = false;
-    };
+    setCount(current);
   }, []);
 
   // Format count into 6 digits with leading zeros (e.g., 001337)
@@ -59,6 +29,7 @@ export default function VisitorCounter() {
         alignItems: "center",
         gap: "4px",
         padding: "2px 6px",
+        minWidth: "100px",
         backgroundColor: "#0d0d15",
         border: "1px solid #4a3b70",
         borderRadius: "3px",
