@@ -2,57 +2,40 @@ import startupSfx from "../assets/sounds/windows-xp-startup.mp3";
 import clickSfx   from "../assets/sounds/windows-xp-notify.mp3";
 import notifySfx  from "../assets/sounds/windows-xp-ding.mp3";
 
+const MUTE_KEY = "hadiah_muted";
 const cache = {};
+let muted = localStorage.getItem(MUTE_KEY) === "1";
+const listeners = new Set();
 
-const load = (key, src, volume = 0.4) => {
+// ── Mute state (shared with the taskbar tray button) ──────────
+export const isMuted = () => muted;
+
+export const setMuted = (value) => {
+  muted = value;
+  localStorage.setItem(MUTE_KEY, value ? "1" : "0");
+  if (value) Object.values(cache).forEach((a) => a.pause());
+  listeners.forEach((fn) => fn(value));
+};
+
+export const subscribeMuted = (fn) => {
+  listeners.add(fn);
+  return () => listeners.delete(fn);
+};
+
+// ── Playback ──────────────────────────────────────────────────
+const play = (key, src, volume, rate = 1) => {
+  if (muted) return;
   if (!cache[key]) {
     cache[key] = new Audio(src);
     cache[key].volume = volume;
   }
-  return cache[key];
-};
-
-// ── Unlock AudioContext on first user gesture ─────────────────
-// Browsers block audio until interaction — call this on first click
-export const unlockAudio = () => {
-  // For <Audio> elements this is enough — just attempt a silent resume
-  const ctx = new (window.AudioContext || window.webkitAudioContext)();
-  ctx.resume();
-};
-
-// ── Startup — plays when desktop appears ──────────────────────
-export const playStartup = () => {
-  const a = load("startup", startupSfx, 0.5);
-  a.currentTime = 0;
-  a.play().catch(() => {});
-};
-
-// ── Click — window open / icon double-click ───────────────────
-export const playClick = () => {
-  const a = load("click", clickSfx, 0.3);
-  a.currentTime = 0;
-  a.play().catch(() => {});
-};
-
-// ── Notify — kuromi icon reaction ─────────────────────────────
-export const playNotify = () => {
-  const a = load("notify", notifySfx, 0.35);
-  a.currentTime = 0;
-  a.play().catch(() => {});
-};
-
-// ── Close — reuse notify at lower pitch via playbackRate ──────
-export const playClose = () => {
-  const a = load("close", notifySfx, 0.2);
-  a.currentTime    = 0;
-  a.playbackRate   = 0.75; // lower pitch = feels like closing
-  a.play().catch(() => {});
-};
-
-// ── Login — reuse startup at lower volume for login button ────
-export const playLogin = () => {
-  const a = load("login", startupSfx, 0.35);
+  const a = cache[key];
   a.currentTime  = 0;
-  a.playbackRate = 1.0;
-  a.play().catch(() => {});
+  a.playbackRate = rate;
+  a.play().catch(() => {}); // blocked until first user gesture — that's fine
 };
+
+export const playStartup = () => play("startup", startupSfx, 0.5);
+export const playClick   = () => play("click",   clickSfx,   0.3);
+export const playNotify  = () => play("notify",  notifySfx,  0.35);
+export const playClose   = () => play("close",   notifySfx,  0.2, 0.75);

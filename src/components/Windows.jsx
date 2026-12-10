@@ -1,216 +1,200 @@
-// src/components/Window.jsx
-import { useState, useRef, useCallback } from "react";
+// src/components/Windows.jsx — draggable HadiahOS window frame
+import { useState, useRef, useEffect } from "react";
+import { C, TASKBAR_H } from "../theme";
 
-// Global z-index counter — lives outside component so it persists across all windows
-let globalZ = 100;
+const TITLE_H   = 30;
+const KEEP_VIS  = 90; // px of the title bar that must stay on screen
+
+const clampPos = (x, y, width) => ({
+  x: Math.min(Math.max(x, KEEP_VIS - width), window.innerWidth - KEEP_VIS),
+  y: Math.min(Math.max(y, 0), window.innerHeight - TASKBAR_H - TITLE_H),
+});
 
 export default function Window({
   title,
-  onClose,
-  onMinimize,        // optional — tells App this window is minimized
   children,
+  onClose,
+  onMinimize,
+  onFocus,
+  zIndex     = 100,
+  active     = true,
+  minimized  = false,
+  dark       = false,
   defaultPos = { x: 100, y: 80 },
   width      = 460,
-  titleFrom  = "#f48fb1",
-  titleTo    = "#ce93d8",
-  bodyBg     = "#fff8fb",
-  footerBg   = "#fff8fb",
+  titleFrom  = C.pink,
+  titleTo    = C.lilac,
 }) {
-  const [pos,       setPos]   = useState(defaultPos);
-  const [zIndex,    setZ]     = useState(() => ++globalZ);
-  const [minimized, setMin]   = useState(false);
+  const [pos,       setPos] = useState(() => clampPos(defaultPos.x, defaultPos.y, width));
+  const [maximized, setMax] = useState(false);
+  const drag = useRef(null);
 
-  const dragging = useRef(false);
-  const offset   = useRef({ x: 0, y: 0 });
+  // Keep window reachable when the browser is resized
+  useEffect(() => {
+    const onResize = () => setPos((p) => clampPos(p.x, p.y, width));
+    window.addEventListener("resize", onResize);
+    return () => window.removeEventListener("resize", onResize);
+  }, [width]);
 
-  // Bring this window to front
-  const bringToFront = () => setZ(++globalZ);
-
-  // Stable refs so addEventListener/removeEventListener always match
-  const handleMove = useRef(null);
-  const handleUp   = useRef(null);
-
-  const onTitleMouseDown = useCallback((e) => {
-    e.stopPropagation();
-    bringToFront();
-    dragging.current  = true;
-    offset.current    = { x: e.clientX - pos.x, y: e.clientY - pos.y };
-
-    handleMove.current = (ev) => {
-      if (!dragging.current) return;
-      setPos({ x: ev.clientX - offset.current.x, y: ev.clientY - offset.current.y });
-    };
-
-    handleUp.current = () => {
-      dragging.current = false;
-      window.removeEventListener("mousemove", handleMove.current);
-      window.removeEventListener("mouseup",   handleUp.current);
-    };
-
-    window.addEventListener("mousemove", handleMove.current);
-    window.addEventListener("mouseup",   handleUp.current);
-  }, [pos]);
-
-  const handleMinimize = (e) => {
-    e.stopPropagation();
-    const next = !minimized;
-    setMin(next);
-    onMinimize?.(next); // tell parent if provided
+  const onTitlePointerDown = (e) => {
+    if (e.button !== 0 || maximized) return;
+    onFocus?.();
+    drag.current = { dx: e.clientX - pos.x, dy: e.clientY - pos.y };
+    e.currentTarget.setPointerCapture(e.pointerId);
   };
+  const onTitlePointerMove = (e) => {
+    if (!drag.current) return;
+    setPos(clampPos(e.clientX - drag.current.dx, e.clientY - drag.current.dy, width));
+  };
+  const onTitlePointerUp = (e) => {
+    drag.current = null;
+    if (e.currentTarget.hasPointerCapture(e.pointerId)) e.currentTarget.releasePointerCapture(e.pointerId);
+  };
+
+  const bodyBg   = dark ? C.night : C.cream;
+  const frameCss = maximized
+    ? { left: 0, top: 0, width: "100vw", height: `calc(100vh - ${TASKBAR_H}px)`, borderRadius: 0 }
+    : { left: pos.x, top: pos.y, width, borderRadius: "8px" };
 
   return (
     <div
-      onMouseDown={bringToFront}
+      onPointerDown={onFocus}
+      role="dialog"
+      aria-label={title}
       style={{
-        position:     "absolute",
-        left:          pos.x,
-        top:           pos.y,
-        width:         width,
+        position:      "absolute",
         zIndex,
-        border:        "2px solid #9090c0",
-        borderRadius:  "8px",
-        overflowX:      "hidden",
-        overflowY:      "auto",
-        boxShadow:     "4px 4px 0px rgba(144,144,192,0.5)",
-        fontFamily:    "inherit",
+        display:       minimized ? "none" : "flex",
+        flexDirection: "column",
+        border:        `2px solid ${C.ink}`,
+        overflow:      "hidden",
+        boxShadow:     active ? "5px 5px 0 rgba(74,53,102,0.35)" : "3px 3px 0 rgba(74,53,102,0.2)",
         minWidth:      "280px",
-        // Subtle glass feel on the window itself
-        backdropFilter: "blur(2px)",
+        ...frameCss,
       }}
     >
-
       {/* ════════ TITLE BAR ════════ */}
       <div
-        onMouseDown={onTitleMouseDown}
+        onPointerDown={onTitlePointerDown}
+        onPointerMove={onTitlePointerMove}
+        onPointerUp={onTitlePointerUp}
+        onDoubleClick={() => setMax((m) => !m)}
         style={{
-          background:  `linear-gradient(to right, ${titleFrom}, ${titleTo})`,
-          padding:     "6px 10px",
-          display:     "flex",
-          alignItems:  "center",
+          background:     `linear-gradient(to right, ${titleFrom}, ${titleTo})`,
+          height:         TITLE_H,
+          padding:        "0 8px 0 10px",
+          display:        "flex",
+          alignItems:     "center",
           justifyContent: "space-between",
-          cursor:      "grab",
-          userSelect:  "none",
-          gap:         "8px",
+          userSelect:     "none",
+          gap:            "8px",
+          flexShrink:     0,
+          filter:         active ? "none" : "saturate(0.55) brightness(1.05)",
+          borderBottom:   `2px solid ${C.ink}`,
+          touchAction:    "none",
         }}
       >
-        {/* Title */}
         <span style={{
-          fontSize:    "10px",
-          color:       "white",
-          fontWeight:  "bold",
-          textShadow:  "1px 1px 2px rgba(0,0,0,0.3)",
-          fontFamily:  "inherit",
+          fontSize:      "10px",
+          color:         "white",
+          fontWeight:    "bold",
+          textShadow:    `1px 1px 0 ${C.ink}`,
           letterSpacing: "0.05em",
-          overflow:    "hidden",
-          textOverflow: "ellipsis",
-          whiteSpace:  "nowrap",
+          overflow:      "hidden",
+          textOverflow:  "ellipsis",
+          whiteSpace:    "nowrap",
         }}>
           {title}
         </span>
 
-        {/* ── Window controls ── */}
         <div
-          style={{ display: "flex", alignItems: "center", gap: "6px", flexShrink: 0 }}
-          onMouseDown={(e) => e.stopPropagation()} // don't start drag when clicking buttons
+          style={{ display: "flex", alignItems: "center", gap: "4px", flexShrink: 0 }}
+          onPointerDown={(e) => e.stopPropagation()}
+          onDoubleClick={(e) => e.stopPropagation()}
         >
-
-          {/* Minimize — yellow */}
-          <button
-            onClick={handleMinimize}
-            title="Minimize"
-            style={{
-              width: "14px", height: "14px",
-              borderRadius: "50%",
-              backgroundColor: "#f5c842",
-              border: "1.5px solid #c8960a",
-              cursor: "pointer",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: "8px", color: "#7a5a00", fontWeight: "bold",
-              flexShrink: 0, lineHeight: 1, padding: 0,
-            }}
-            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#ffd700"}
-            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "#f5c842"}
-          >–</button>
-
-          {/* Maximize — green (decorative for now) */}
-          <button
-            title="Maximize"
-            style={{
-              width: "14px", height: "14px",
-              borderRadius: "50%",
-              backgroundColor: "#5cc85c",
-              border: "1.5px solid #2e8b2e",
-              cursor: "pointer",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: "8px", color: "#1a4a1a", fontWeight: "bold",
-              flexShrink: 0, lineHeight: 1, padding: 0,
-            }}
-            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#7ddd7d"}
-            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "#5cc85c"}
-          >+</button>
-
-          {/* Close — coral */}
-          <button
-            onClick={(e) => { e.stopPropagation(); onClose(); }}
-            title="Close"
-            style={{
-              width: "14px", height: "14px",
-              borderRadius: "50%",
-              backgroundColor: "#f56565",
-              border: "1.5px solid #c02a2a",
-              cursor: "pointer",
-              display: "flex", alignItems: "center", justifyContent: "center",
-              fontSize: "8px", color: "#7a0000", fontWeight: "bold",
-              flexShrink: 0, lineHeight: 1, padding: 0,
-            }}
-            onMouseEnter={(e) => e.currentTarget.style.backgroundColor = "#ff8080"}
-            onMouseLeave={(e) => e.currentTarget.style.backgroundColor = "#f56565"}
-          >✕</button>
-
+          <CtrlBtn label="Minimize" onClick={onMinimize}>
+            <rect x="3" y="8" width="6" height="2" />
+          </CtrlBtn>
+          <CtrlBtn label={maximized ? "Restore" : "Maximize"} onClick={() => setMax((m) => !m)}>
+            {maximized
+              ? <path fillRule="evenodd" d="M4 1h7v7H9V3H4zM1 4h7v7H1zM2 6v4h5V6z" />
+              : <path fillRule="evenodd" d="M2 2h8v8H2zM3 4v5h6V4z" />}
+          </CtrlBtn>
+          <CtrlBtn label="Close" onClick={onClose} danger>
+            <path d="M3 2l3 3 3-3 1 1-3 3 3 3-1 1-3-3-3 3-1-1 3-3-3-3z" />
+          </CtrlBtn>
         </div>
       </div>
 
       {/* ════════ BODY ════════ */}
-      {!minimized && (
-        <div
-          style={{
-            backgroundColor: bodyBg,
-            padding:         "16px",
-            fontSize:        "10px",
-            color:           "#3a2a5a",
-            lineHeight:      "1.7",
-            maxHeight:       "460px",
-            overflowY:       "auto",
-            fontFamily:      "inherit",
-            // Scrollbar styling
-            scrollbarWidth:  "thin",
-            scrollbarColor:  "#ce93d8 transparent",
-          }}
-        >
-          {children}
-        </div>
-      )}
+      <div
+        style={{
+          backgroundColor: bodyBg,
+          padding:         "16px",
+          fontSize:        "10px",
+          color:           dark ? "#f0e6ff" : C.ink,
+          lineHeight:      "1.7",
+          maxHeight:       maximized ? "none" : "460px",
+          flex:            maximized ? 1 : "none",
+          overflowY:       "auto",
+          scrollbarWidth:  "thin",
+          scrollbarColor:  `${C.lilac} transparent`,
+        }}
+      >
+        {children}
+      </div>
 
       {/* ════════ FOOTER ════════ */}
-      {!minimized && (
-        <div
-          style={{
-            backgroundColor: footerBg,
-            borderTop:       "1px solid rgba(144,144,192,0.3)",
-            padding:         "4px 12px",
-            display:         "flex",
-            alignItems:      "center",
-            justifyContent:  "space-between",
-            fontSize:        "8px",
-            color:           "#9090c0",
-            fontFamily:      "monospace",
-          }}
-        >
-          <span>{title}</span>
-          <span style={{ opacity: 0.5 }}>Portfolio OS v1.0</span>
-        </div>
-      )}
-
+      <div
+        style={{
+          backgroundColor: bodyBg,
+          borderTop:       `1px solid ${dark ? "rgba(179,157,219,0.25)" : "rgba(74,53,102,0.15)"}`,
+          padding:         "4px 12px",
+          display:         "flex",
+          justifyContent:  "space-between",
+          fontSize:        "8px",
+          color:           C.inkMuted,
+          fontFamily:      "monospace",
+          flexShrink:      0,
+        }}
+      >
+        <span>{title}</span>
+        <span style={{ opacity: 0.6 }}>HadiahOS</span>
+      </div>
     </div>
+  );
+}
+
+// ── Title bar control button (XP-ish square, pastel) ──────────
+function CtrlBtn({ label, onClick, danger = false, children }) {
+  const [hover, setHover] = useState(false);
+  const bg = danger
+    ? (hover ? "#ff9fc0" : C.pinkDeep)
+    : (hover ? C.white : C.cream);
+  return (
+    <button
+      type="button"
+      title={label}
+      aria-label={label}
+      onClick={(e) => { e.stopPropagation(); onClick?.(); }}
+      onMouseEnter={() => setHover(true)}
+      onMouseLeave={() => setHover(false)}
+      style={{
+        width:        "18px",
+        height:       "18px",
+        padding:      0,
+        borderRadius: "4px",
+        border:       `1.5px solid ${C.ink}`,
+        background:   bg,
+        display:      "flex",
+        alignItems:   "center",
+        justifyContent: "center",
+        boxShadow:    "inset -1px -1px 0 rgba(74,53,102,0.25)",
+      }}
+    >
+      <svg width="12" height="12" viewBox="0 0 12 12" fill={danger ? C.white : C.ink} aria-hidden="true">
+        {children}
+      </svg>
+    </button>
   );
 }

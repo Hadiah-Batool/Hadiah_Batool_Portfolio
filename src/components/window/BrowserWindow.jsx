@@ -204,7 +204,7 @@ const PAGES = {
     title:   "Email — Hadiah Batool",
     favicon: gmailIcon,
     component: () => (
-      <div style={pageWrap("#f6f8fc", "#1a1a2e")}>
+      <div style={pageWrap("#f6f8fc", "#2c2142")}>
         <div style={pageCard("#fff", "#e0e0e0")}>
           <div style={{ padding: "20px" }}>
             <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "20px" }}>
@@ -216,7 +216,7 @@ const PAGES = {
                 <img src={gmailIcon} alt="gmail" style={{ width: 26, height: 26 }} />
               </div>
               <div>
-                <div style={{ fontSize: "16px", fontWeight: "bold", color: "#1a1a2e" }}>Send a message</div>
+                <div style={{ fontSize: "16px", fontWeight: "bold", color: "#2c2142" }}>Send a message</div>
                 <div style={{ fontSize: "11px", color: "#888", marginTop: "2px", fontFamily: "monospace" }}>
                   hadiahbatoolwork@gmail.com
                 </div>
@@ -251,13 +251,13 @@ const PAGES = {
       <div style={{
         display: "flex", alignItems: "center", justifyContent: "center",
         flexDirection: "column", gap: "12px", minHeight: "320px",
-        background: "#0d0d1a",
+        background: "#1e1530",
       }}>
         <img src={starIcon} alt="star" style={{ width: 40, height: 40, opacity: 0.7 }} />
         <div style={{ color: "#ce93d8", fontFamily: "monospace", fontSize: "14px" }}>
           hadiah's browser
         </div>
-        <div style={{ color: "#9090c0", fontFamily: "monospace", fontSize: "10px" }}>
+        <div style={{ color: "#9a8ab8", fontFamily: "monospace", fontSize: "10px" }}>
           click a bookmark to navigate
         </div>
       </div>
@@ -313,13 +313,13 @@ export default function BrowserWindow() {
 
       {/* ── Chrome bar ── */}
       <div style={{
-        background: "#2d2d3d", borderRadius: "8px 8px 0 0", padding: "8px 10px 0",
+        background: "#2c2142", borderRadius: "8px 8px 0 0", padding: "8px 10px 0",
       }}>
 
         {/* Tab bar */}
         <div style={{ display: "flex", gap: "4px", marginBottom: "8px", alignItems: "flex-end" }}>
           <div style={{
-            background: "#1a1a2e", borderRadius: "6px 6px 0 0",
+            background: "#2c2142", borderRadius: "6px 6px 0 0",
             padding: "5px 14px", fontSize: "10px",
             color: "#f0e6ff", fontFamily: "monospace",
             display: "flex", alignItems: "center", gap: "6px",
@@ -335,7 +335,7 @@ export default function BrowserWindow() {
           {/* New tab */}
           <button onClick={() => navigate("new-tab")} style={{
             background: "transparent", border: "none",
-            color: "#9090c0", fontSize: "18px",
+            color: "#9a8ab8", fontSize: "18px",
             cursor: "pointer", padding: "0 8px",
             lineHeight: 1, marginBottom: "2px",
           }}>+</button>
@@ -344,7 +344,7 @@ export default function BrowserWindow() {
         {/* Address bar row */}
         <div style={{
           display: "flex", alignItems: "center", gap: "6px",
-          background: "#1a1a2e", borderRadius: "6px",
+          background: "#2c2142", borderRadius: "6px",
           padding: "5px 10px", marginBottom: "8px",
         }}>
           <button onClick={() => navigate("new-tab")} style={navBtn()}>
@@ -362,7 +362,7 @@ export default function BrowserWindow() {
             onKeyDown={(e) => e.key === "Enter" && handleGo()}
             placeholder="search or enter address"
             style={{
-              flex: 1, background: "#0d0d1a",
+              flex: 1, background: "#1e1530",
               border: `1px solid ${inputFocused ? "#ce93d8" : "transparent"}`,
               borderRadius: "4px", color: "#f0e6ff",
               fontFamily: "monospace", fontSize: "11px",
@@ -373,7 +373,7 @@ export default function BrowserWindow() {
 
           <button onClick={handleGo} style={{
             background: "#ce93d8", border: "none",
-            color: "#1a1a2e", fontWeight: "bold",
+            color: "#2c2142", fontWeight: "bold",
             fontFamily: "monospace", fontSize: "10px",
             padding: "4px 12px", borderRadius: "4px",
             cursor: "pointer",
@@ -387,9 +387,9 @@ export default function BrowserWindow() {
               key={bm.url}
               onClick={() => navigate(bm.url)}
               style={{
-                background:   currentUrl === bm.url ? "#ce93d8" : "#3a3a5a",
+                background:   currentUrl === bm.url ? "#ce93d8" : "#4a3566",
                 border:       "none", borderRadius: "4px",
-                color:        currentUrl === bm.url ? "#1a1a2e" : "#c8b6ff",
+                color:        currentUrl === bm.url ? "#2c2142" : "#c8b6ff",
                 fontSize:     "10px", fontFamily: "monospace",
                 padding:      "3px 10px", cursor: "pointer",
                 display:      "flex", alignItems: "center", gap: "5px",
@@ -411,7 +411,7 @@ export default function BrowserWindow() {
 
       {/* ── Page content ── */}
       <div style={{
-        background: "#1a1a2e", borderRadius: "0 0 8px 8px",
+        background: "#2c2142", borderRadius: "0 0 8px 8px",
         minHeight: "340px", overflow: "auto", position: "relative",
       }}>
         {loading ? (
@@ -421,12 +421,12 @@ export default function BrowserWindow() {
           }}>
             <div style={{
               width: "28px", height: "28px",
-              border: "3px solid #3a3a5a",
+              border: "3px solid #4a3566",
               borderTop: "3px solid #ce93d8",
               borderRadius: "50%",
               animation: "spin 0.7s linear infinite",
             }} />
-            <span style={{ color: "#9090c0", fontFamily: "monospace", fontSize: "11px" }}>
+            <span style={{ color: "#9a8ab8", fontFamily: "monospace", fontSize: "11px" }}>
               loading...
             </span>
             <style>{`@keyframes spin { to { transform: rotate(360deg); } }`}</style>

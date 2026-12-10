@@ -1,6 +1,6 @@
-import { useEffect, useState } from "react";
+import { useEffect, useState, useCallback, useRef } from "react";
 import avatarIcon from "../assets/FACE.png";
-import { playLogin, unlockAudio } from "../utils/sound";
+import { C, SKY_GRADIENT } from "../theme";
 
 const BOOT_KEY = "hadiah_booted";
 
@@ -8,374 +8,215 @@ const LOAD_STEPS = [
   "Loading system files...",
   "Initializing display driver...",
   "Starting portfolio services...",
-  "Loading HadiahOS...",
+  "Waking up Mochi...",
   "Almost ready...",
 ];
 
+const LOGO_COLORS = [C.pink, C.lilac, "#9cc4f5", "#8fd3a5"];
+
 export default function BootScreen({ onDone }) {
-  const [phase,    setPhase]    = useState("bios");
-  const [barWidth, setBarWidth] = useState(0);
-  const [stepIdx,  setStepIdx]  = useState(0);
+  const [phase,   setPhase]   = useState("bios");   // bios → logo → welcome
+  const [stepIdx, setStepIdx] = useState(0);
+
+  // BIOS: continue on any key / click, or after 3s
+  const skipBios = useCallback(() => setPhase((p) => (p === "bios" ? "logo" : p)), []);
 
   useEffect(() => {
-    const t1 = setTimeout(() => setPhase("xp"),      1800);
-    const t2 = setTimeout(() => setPhase("bar"),     3000);
-    const t3 = setTimeout(() => setBarWidth(30),     3200);
-    const t4 = setTimeout(() => setBarWidth(55),     3700);
-    const t5 = setTimeout(() => setBarWidth(75),     4300);
-    const t6 = setTimeout(() => setBarWidth(92),     4900);
-    const t7 = setTimeout(() => setBarWidth(100),    5400);
-    const t8 = setTimeout(() => setPhase("welcome"), 5800);
-    const t9 = setTimeout(() => {
-      sessionStorage.setItem(BOOT_KEY, "1");
-      onDone();
-    }, 7400);
-    return () => [t1,t2,t3,t4,t5,t6,t7,t8,t9].forEach(clearTimeout);
+    if (phase !== "bios") return;
+    const t = setTimeout(skipBios, 3000);
+    window.addEventListener("keydown", skipBios);
+    window.addEventListener("pointerdown", skipBios);
+    return () => {
+      clearTimeout(t);
+      window.removeEventListener("keydown", skipBios);
+      window.removeEventListener("pointerdown", skipBios);
+    };
+  }, [phase, skipBios]);
+
+  // Logo + loading bar, then welcome screen
+  useEffect(() => {
+    if (phase !== "logo") return;
+    const iv = setInterval(() => setStepIdx((i) => Math.min(i + 1, LOAD_STEPS.length - 1)), 550);
+    const t  = setTimeout(() => setPhase("welcome"), 3000);
+    return () => { clearInterval(iv); clearTimeout(t); };
+  }, [phase]);
+
+  const entered = useRef(false);
+  const enter = useCallback(() => {
+    if (entered.current) return;
+    entered.current = true;
+    sessionStorage.setItem(BOOT_KEY, "1");
+    onDone();
   }, [onDone]);
 
+  // Welcome: Enter key also logs in
   useEffect(() => {
-    if (phase !== "bar") return;
-    const iv = setInterval(() => {
-      setStepIdx(i => (i + 1) % LOAD_STEPS.length);
-    }, 600);
-    return () => clearInterval(iv);
-  }, [phase]);
+    if (phase !== "welcome") return;
+    const onKey = (e) => { if (e.key === "Enter" || e.key === " ") enter(); };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, [phase, enter]);
 
   // ── BIOS ──────────────────────────────────────────────────
   if (phase === "bios") return (
-    <div style={fullscreen("#000000")}>
-      <div style={{
-        fontFamily: "monospace",
-        fontSize:   "13px",
-        color:      "#a090c0",   // muted purple instead of grey
-        padding:    "32px",
-        lineHeight: "1.8",
-      }}>
-        {/* Header */}
-        <div style={{ color: "#ce93d8", fontSize: "15px", marginBottom: "12px", fontWeight: "bold" }}>
+    <div style={{ ...fullscreen("#120c1c"), cursor: "pointer" }}>
+      <div style={{ fontFamily: "monospace", fontSize: "13px", color: "#c9b8ec", padding: "32px", lineHeight: "1.8" }}>
+        <div style={{ color: C.pink, fontSize: "15px", marginBottom: "12px", fontWeight: "bold" }}>
           HadiahOS BIOS v2.08 — FAST-NUCES Edition
         </div>
-
-        {/* Specs */}
-        <div><span style={{ color: "#b39ddb" }}>CPU:</span> Creative Thinker @ 3.59 GHz</div>
-        <div><span style={{ color: "#b39ddb" }}>RAM:</span> 8192MB Imagination</div>
-        <div><span style={{ color: "#b39ddb" }}>BOOT:</span> Portfolio Drive [C:]</div>
-
+        <div><span style={{ color: C.lilac }}>CPU:</span> Creative Thinker @ 3.59 GHz</div>
+        <div><span style={{ color: C.lilac }}>RAM:</span> 8192MB Imagination</div>
+        <div><span style={{ color: C.lilac }}>BOOT:</span> Portfolio Drive [C:]</div>
         <br />
-
-        {/* Status lines — XP green matches your start button */}
-        <div>
-          Detecting hardware...{"  "}
-          <span style={{ color: "#a8d598" }}>OK</span>
-        </div>
-        <div>
-          Loading boot sector...{"  "}
-          <span style={{ color: "#a8d598" }}>OK</span>
-        </div>
-        <div>
-          Initializing HadiahOS...{"  "}
-          <span style={{ color: "#a8d598" }}>OK</span>
-        </div>
-
+        <div>Detecting hardware...{"  "}<span style={{ color: C.mint }}>OK</span></div>
+        <div>Loading boot sector...{"  "}<span style={{ color: C.mint }}>OK</span></div>
+        <div>Initializing HadiahOS...{"  "}<span style={{ color: C.mint }}>OK</span></div>
         <br />
-
-        {/* Blinking prompt */}
-        <div style={{ color: "#b39ddb", animation: "blink 1s step-end infinite" }}>
+        <div style={{ color: C.pink, animation: "blink 1s step-end infinite" }}>
           Press any key to continue_
         </div>
       </div>
-
-      {/* Scanline overlay */}
-      <div style={{
-        position:   "absolute",
-        inset:      0,
-        background: "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.07) 2px, rgba(0,0,0,0.07) 4px)",
-        pointerEvents: "none",
-      }} />
-
-      <style>{`
-        @keyframes blink {
-          0%, 100% { opacity: 1; }
-          50%       { opacity: 0; }
-        }
-      `}</style>
+      <Scanlines />
     </div>
   );
 
-  // ── XP Logo ───────────────────────────────────────────────
-  if (phase === "xp") return (
-    <div style={{
-      ...fullscreen("linear-gradient(160deg, #0d0a1a 0%, #1a0d2e 50%, #0a1020 100%)"),
-      alignItems: "center", justifyContent: "center", gap: "24px",
-    }}>
-      {/* Scanlines */}
-      <div style={{
-        position: "absolute", inset: 0,
-        background: "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px)",
-        pointerEvents: "none",
-      }} />
-
-      <div style={{ display: "flex", alignItems: "center", gap: "18px", position: "relative" }}>
-        {/* Logo grid — recolored to purple palette */}
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "3px", width: "52px", height: "52px" }}>
-          {["#ce93d8", "#b39ddb", "#9575cd", "#7c4dff"].map(c => (
-            <div key={c} style={{ background: c, borderRadius: "2px" }} />
-          ))}
-        </div>
+  // ── Logo + XP-style marquee bar ───────────────────────────
+  if (phase === "logo") return (
+    <div style={{ ...fullscreen(SKY_GRADIENT), alignItems: "center", justifyContent: "center", gap: "40px" }}>
+      <div style={{ display: "flex", alignItems: "center", gap: "18px", animation: "fadeup 0.6s ease" }}>
+        <Logo size={56} />
         <div>
           <div style={{
-            fontFamily:    "Tahoma, 'Segoe UI', sans-serif",
-            fontSize:      "38px",
-            fontWeight:    "100",
-            color:         "#e8d5ff",
-            letterSpacing: "2px",
-            textShadow:    "0 0 30px rgba(179,157,219,0.6)",
+            fontFamily: "Tahoma, 'Segoe UI', sans-serif", fontSize: "40px", color: C.ink,
+            letterSpacing: "1px", textShadow: "2px 2px 0 rgba(255,255,255,0.7)",
           }}>
-            HadiahOS
+            Hadiah<span style={{ color: "#c2669a", fontWeight: "bold" }}>OS</span>
           </div>
-          <div style={{
-            fontFamily:    "Tahoma, 'Segoe UI', sans-serif",
-            fontSize:      "13px",
-            color:         "#b39ddb",
-            letterSpacing: "6px",
-            marginTop:     "-4px",
-          }}>
+          <div style={{ fontFamily: "Tahoma, sans-serif", fontSize: "13px", color: C.inkSoft, letterSpacing: "6px", marginTop: "-2px" }}>
             Professional
           </div>
         </div>
       </div>
-    </div>
-  );
 
-  // ── Loading bar ───────────────────────────────────────────
-  if (phase === "bar") return (
-    <div style={{
-      ...fullscreen("linear-gradient(160deg, #0d0a1a 0%, #1a0d2e 50%, #0a1020 100%)"),
-      alignItems: "center", justifyContent: "center", gap: "48px",
-    }}>
-      {/* Scanlines */}
-      <div style={{
-        position: "absolute", inset: 0,
-        background: "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.06) 2px, rgba(0,0,0,0.06) 4px)",
-        pointerEvents: "none",
-      }} />
-
-      {/* Mini logo */}
-      <div style={{ display: "flex", alignItems: "center", gap: "12px", position: "relative" }}>
-        <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "2px", width: "32px", height: "32px" }}>
-          {["#ce93d8", "#b39ddb", "#9575cd", "#7c4dff"].map(c => (
-            <div key={c} style={{ background: c, borderRadius: "1px" }} />
-          ))}
-        </div>
-        <span style={{
-          fontFamily:    "Tahoma, 'Segoe UI', sans-serif",
-          fontSize:      "22px",
-          fontWeight:    "100",
-          color:         "#e8d5ff",
-          letterSpacing: "2px",
-          textShadow:    "0 0 20px rgba(179,157,219,0.5)",
-        }}>
-          HadiahOS
-        </span>
-      </div>
-
-      {/* Progress bar */}
-      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px", position: "relative" }}>
+      {/* XP marquee bar — blocks slide across */}
+      <div style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "12px" }}>
         <div style={{
-          width:        "220px",
-          height:       "14px",
-          border:       "1px solid #4a3a6a",
-          borderRadius: "7px",
-          background:   "#0d0a1a",
-          overflow:     "hidden",
-          padding:      "2px",
+          width: "200px", height: "18px", border: `2px solid ${C.ink}`, borderRadius: "5px",
+          background: C.cream, overflow: "hidden", position: "relative", padding: "2px",
         }}>
-          <div style={{
-            height:         "100%",
-            width:          `${barWidth}%`,
-            borderRadius:   "5px",
-            background:     "linear-gradient(90deg, #7c4dff, #ce93d8, #b39ddb, #7c4dff)",
-            backgroundSize: "200% 100%",
-            animation:      "shimmer 1.2s linear infinite",
-            transition:     "width 0.4s ease",
-            boxShadow:      "0 0 8px rgba(179,157,219,0.6)",
-          }} />
+          <div style={{ position: "absolute", top: 2, bottom: 2, display: "flex", gap: "3px", animation: "marquee 1.6s linear infinite" }}>
+            {[0, 1, 2].map((i) => (
+              <div key={i} style={{ width: "12px", height: "100%", borderRadius: "2px", background: `linear-gradient(${C.pink}, #e47fae)` }} />
+            ))}
+          </div>
         </div>
-        <div style={{
-          fontFamily:    "monospace",
-          fontSize:      "10px",
-          color:         "#7a6a9a",
-          letterSpacing: "1px",
-        }}>
+        <div style={{ fontFamily: "monospace", fontSize: "11px", color: C.inkSoft, letterSpacing: "1px" }}>
           {LOAD_STEPS[stepIdx]}
         </div>
       </div>
-
-      <style>{`
-        @keyframes shimmer {
-          0%   { background-position: 200% 0; }
-          100% { background-position: -200% 0; }
-        }
-      `}</style>
+      <Keyframes />
     </div>
   );
 
-  // ── Welcome / Login ───────────────────────────────────────
-  if (phase === "welcome") return (
-    <div style={{
-      ...fullscreen("linear-gradient(160deg, #1a1a3a 0%, #2d1b4e 40%, #1a2a4a 100%)"),
-      alignItems: "center", justifyContent: "center",
-    }}>
-      {/* Top bar — matches taskbar gradient */}
-      <div style={{
-        position:     "absolute",
-        top:          0, left: 0, right: 0,
-        height:       "42px",
-        background:   "linear-gradient(90deg, #8fa0d4, #b8c4ec, #8fa0d4)",
-        borderBottom: "2px solid #9090c0",
-        display:      "flex",
-        alignItems:   "center",
-        padding:      "0 16px",
-      }}>
-        <span style={{
-          fontFamily: "Tahoma, sans-serif",
-          fontSize:   "11px",
-          color:      "#1a1a3a",
-          fontWeight: "bold",
-          letterSpacing: "1px",
-        }}>
+  // ── Welcome / login ───────────────────────────────────────
+  return (
+    <div style={{ ...fullscreen(SKY_GRADIENT), alignItems: "center", justifyContent: "center" }}>
+      <div style={barStyle("top")}>
+        <span style={{ fontFamily: "Tahoma, sans-serif", fontSize: "12px", color: C.ink, fontWeight: "bold", letterSpacing: "1px" }}>
           HadiahOS Professional
         </span>
       </div>
 
-      {/* Scanlines */}
-      <div style={{
-        position: "absolute", inset: 0,
-        background: "repeating-linear-gradient(0deg, transparent, transparent 3px, rgba(0,0,0,0.04) 3px, rgba(0,0,0,0.04) 6px)",
-        pointerEvents: "none",
-      }} />
-
-      {/* User card */}
-      <div style={{
-        display:       "flex",
-        flexDirection: "column",
-        alignItems:    "center",
-        gap:           "16px",
-        animation:     "fadeup 0.6s ease",
-        position:      "relative",
-      }}>
-        {/* Avatar */}
-        <div style={{
-          width:          "90px",
-          height:         "90px",
-          borderRadius:   "12px",
-          border:         "3px solid rgba(179,157,219,0.7)",
-          overflow:       "hidden",
-          boxShadow:      "0 0 24px rgba(179,157,219,0.5), 0 0 60px rgba(100,80,160,0.3)",
-          imageRendering: "pixelated",
-        }}>
-          <img
-            src={avatarIcon}
-            alt="avatar"
-            style={{ width: "100%", height: "100%", objectFit: "cover", imageRendering: "pixelated" }}
-          />
+      <div style={{ display: "flex", alignItems: "center", gap: "28px", animation: "fadeup 0.6s ease" }}>
+        <div style={{ textAlign: "right", fontFamily: "Tahoma, sans-serif", color: C.ink, maxWidth: "220px" }}>
+          <Logo size={40} style={{ marginLeft: "auto", marginBottom: "10px" }} />
+          <div style={{ fontSize: "15px" }}>To begin, click your user name</div>
         </div>
 
-        {/* Name */}
-        <div style={{
-          fontFamily:    "Tahoma, 'Segoe UI', sans-serif",
-          fontSize:      "22px",
-          color:         "#e8d5ff",
-          fontWeight:    "300",
-          letterSpacing: "1px",
-          textShadow:    "0 0 20px rgba(179,157,219,0.6)",
-        }}>
-          Hadiah Batool
-        </div>
+        <div style={{ width: "2px", alignSelf: "stretch", background: "linear-gradient(transparent, rgba(255,255,255,0.9), transparent)" }} />
 
-        {/* Subtitle */}
-        <div style={{
-          fontFamily:    "monospace",
-          fontSize:      "10px",
-          color:         "#b39ddb",
-          letterSpacing: "3px",
-        }}>
-          CS @ FAST-NUCES
-        </div>
-
-        {/* Enter button — XP style */}
-        <div
-          onClick={() => {
-            unlockAudio();
-            playLogin();
-            setTimeout(onDone, 500);
-          }}
-          onMouseEnter={e => {
-            e.currentTarget.style.background = "linear-gradient(to bottom, #d8c8f8, #a090d8)";
-            e.currentTarget.style.boxShadow  = "inset 0 1px 0 rgba(255,255,255,0.5), 0 0 12px rgba(179,157,219,0.5)";
-          }}
-          onMouseLeave={e => {
-            e.currentTarget.style.background = "linear-gradient(to bottom, #c8b8f4, #9080c8)";
-            e.currentTarget.style.boxShadow  = "inset 0 1px 0 rgba(255,255,255,0.4), 0 2px 8px rgba(100,80,160,0.4)";
-          }}
+        <button
+          type="button"
+          onClick={enter}
+          className="boot-user"
           style={{
-            marginTop:     "24px",
-            padding:       "9px 32px",
-            background:    "linear-gradient(to bottom, #c8b8f4, #9080c8)",
-            border:        "1.5px solid #7060a8",
-            borderRadius:  "4px",
-            color:         "white",
-            fontFamily:    "Tahoma, sans-serif",
-            fontSize:      "11px",
-            cursor:        "pointer",
-            letterSpacing: "1px",
-            boxShadow:     "inset 0 1px 0 rgba(255,255,255,0.4), 0 2px 8px rgba(100,80,160,0.4)",
-            transition:    "background 0.15s, box-shadow 0.15s",
-            userSelect:    "none",
+            display: "flex", alignItems: "center", gap: "14px", padding: "10px 18px 10px 10px",
+            border: `2px solid ${C.ink}`, borderRadius: "10px", background: "rgba(255,248,251,0.75)",
+            boxShadow: "4px 4px 0 rgba(74,53,102,0.3)", textAlign: "left",
           }}
         >
-          Click to enter →
-        </div>
+          <div style={{ width: "72px", height: "72px", borderRadius: "8px", border: `2px solid ${C.ink}`, overflow: "hidden", background: C.lilacLight }}>
+            <img src={avatarIcon} alt="" style={{ width: "100%", height: "100%", objectFit: "cover", imageRendering: "pixelated" }} />
+          </div>
+          <div>
+            <div style={{ fontFamily: "Tahoma, sans-serif", fontSize: "20px", color: C.ink }}>Hadiah Batool</div>
+            <div style={{ fontFamily: "monospace", fontSize: "11px", color: C.inkSoft, letterSpacing: "2px", marginTop: "4px" }}>
+              CS @ FAST-NUCES
+            </div>
+            <div style={{ fontFamily: "Tahoma, sans-serif", fontSize: "11px", color: "#c2669a", marginTop: "8px" }}>
+              Click to enter →
+            </div>
+          </div>
+        </button>
       </div>
 
-      {/* Bottom bar — matches taskbar exactly */}
-      <div style={{
-        position:       "absolute",
-        bottom:         0, left: 0, right: 0,
-        height:         "40px",
-        background:     "linear-gradient(90deg, #8fa0d4, #b8c4ec, #8fa0d4)",
-        borderTop:      "2px solid #9090c0",
-        display:        "flex",
-        alignItems:     "center",
-        justifyContent: "flex-end",
-        padding:        "0 20px",
-        fontFamily:     "monospace",
-        fontSize:       "10px",
-        color:          "#1a1a3a",
-        fontWeight:     "bold",
-      }}>
-        HadiahOS Professional — Build 2026
+      <div style={{ ...barStyle("bottom"), justifyContent: "flex-end" }}>
+        <span style={{ fontFamily: "monospace", fontSize: "10px", color: C.ink, fontWeight: "bold" }}>
+          HadiahOS Professional — Build 2026
+        </span>
       </div>
-
-      <style>{`
-        @keyframes fadeup {
-          from { opacity: 0; transform: translateY(20px); }
-          to   { opacity: 1; transform: translateY(0); }
-        }
-      `}</style>
+      <Keyframes />
     </div>
   );
-
-  return null;
 }
 
-// ── helper ─────────────────────────────────────────────────────
+// ── Pieces ─────────────────────────────────────────────────────
+function Logo({ size, style }) {
+  return (
+    <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: "3px", width: size, height: size, transform: "skewY(-4deg)", ...style }}>
+      {LOGO_COLORS.map((c) => (
+        <div key={c} style={{ background: c, borderRadius: "3px", border: `1.5px solid ${C.ink}` }} />
+      ))}
+    </div>
+  );
+}
+
+function Scanlines() {
+  return (
+    <>
+      <div style={{
+        position: "absolute", inset: 0, pointerEvents: "none",
+        background: "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px)",
+      }} />
+      <Keyframes />
+    </>
+  );
+}
+
+function Keyframes() {
+  return (
+    <style>{`
+      @keyframes blink   { 0%,100% { opacity: 1; } 50% { opacity: 0; } }
+      @keyframes marquee { from { left: -50px; } to { left: 200px; } }
+      @keyframes fadeup  { from { opacity: 0; transform: translateY(16px); } to { opacity: 1; transform: none; } }
+      .boot-user:hover   { background: #ffffff !important; transform: translate(-1px,-1px); }
+    `}</style>
+  );
+}
+
+const barStyle = (edge) => ({
+  position: "absolute", [edge]: 0, left: 0, right: 0, height: "44px",
+  background: "linear-gradient(90deg, #a9bdf2, #cfdcff, #a9bdf2)",
+  [edge === "top" ? "borderBottom" : "borderTop"]: `2px solid ${C.ink}`,
+  display: "flex", alignItems: "center", padding: "0 20px",
+});
+
 const fullscreen = (bg) => ({
   position:      "fixed",
   inset:         0,
   background:    bg,
   display:       "flex",
   flexDirection: "column",
-  zIndex:        9999,
+  zIndex:        10000,
   overflow:      "hidden",
 });

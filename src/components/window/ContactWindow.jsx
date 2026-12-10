@@ -12,7 +12,7 @@ const LINKS = [
   },
   {
     icon:  githubIcon,
-    label: "github.com/HadiahBatool",
+    label: "github.com/Hadiah-Batool",
     sub:   "GitHub",
     href:  "https://github.com/Hadiah-Batool",
   },
@@ -28,7 +28,7 @@ export default function ContactWindow() {
   return (
     <div style={{ fontFamily: "inherit" }}>
       <pre style={{
-        fontSize: "10px", color: "#9090c0",
+        fontSize: "10px", color: "#9a8ab8",
         marginBottom: "14px", lineHeight: "1.5", fontFamily: "monospace",
       }}>
 {`> connect.exe

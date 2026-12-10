@@ -42,8 +42,8 @@ function Bar({ name, level }) {
   return (
     <div style={{ marginBottom: "9px" }}>
       <div style={{ display: "flex", justifyContent: "space-between", marginBottom: "3px" }}>
-        <span style={{ fontSize: "9px", color: "#3a2a5a", fontFamily: "inherit" }}>{name}</span>
-        <span style={{ fontSize: "7px", color: "#9090c0", fontFamily: "monospace" }}>{level}%</span>
+        <span style={{ fontSize: "9px", color: "#4a3566", fontFamily: "inherit" }}>{name}</span>
+        <span style={{ fontSize: "7px", color: "#9a8ab8", fontFamily: "monospace" }}>{level}%</span>
       </div>
       <div style={{
         width: "100%", height: "7px",
@@ -66,7 +66,7 @@ export default function SkillsWindow() {
     <div style={{ fontFamily: "inherit" }}>
 
       <pre style={{
-        fontSize: "8px", color: "#9090c0",
+        fontSize: "8px", color: "#9a8ab8",
         marginBottom: "16px", lineHeight: "1.5",
         fontFamily: "monospace",
       }}>
@@ -107,7 +107,7 @@ export default function SkillsWindow() {
           <div style={{ flex: 1, height: "1px", backgroundColor: "rgba(244,143,177,0.3)" }} />
         </div>
         {ACHIEVEMENTS.map((a, i) => (
-          <div key={i} style={{ display: "flex", gap: "8px", fontSize: "9px", color: "#5a4a7a", marginBottom: "6px" }}>
+          <div key={i} style={{ display: "flex", gap: "8px", fontSize: "9px", color: "#6b5a8a", marginBottom: "6px" }}>
             <span style={{ color: "#f48fb1", flexShrink: 0, fontFamily: "monospace" }}>*</span>
             {a}
           </div>

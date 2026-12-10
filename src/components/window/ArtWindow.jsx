@@ -179,7 +179,7 @@ export default function ArtGalleryWindow() {
     borderColor:     active ? "#ce93d8" : "rgba(144,144,192,0.25)",
     borderRadius:    "6px",
     backgroundColor: active ? "#f3e5f5" : "transparent",
-    color:           active ? "#7b2d8b" : "#9090c0",
+    color:           active ? "#7b2d8b" : "#9a8ab8",
     cursor:          "pointer",
     transition:      "all 0.15s",
   });
@@ -205,7 +205,7 @@ export default function ArtGalleryWindow() {
         <h2 style={{
           fontSize:   "20px",
           fontWeight: "bold",
-          color:      "#3a2a5a",
+          color:      "#4a3566",
           margin:     0,
         }}>
           gallery/
@@ -227,7 +227,7 @@ export default function ArtGalleryWindow() {
       {/* Count label */}
       <span style={{
         fontSize:     "10px",
-        color:        "#9090c0",
+        color:        "#9a8ab8",
         fontFamily:   "monospace",
         display:      "block",
         marginBottom: "12px",

@@ -32,7 +32,7 @@ export default function PaintWindow() {
   const [drawing,  setDrawing]  = useState(false);
   const [startPos, setStartPos] = useState({ x: 0, y: 0 });
 
-  const W = 620, H = 460;
+  const W = 470, H = 330;
 
   // ── Init white canvas ──────────────────────────────────────
   useEffect(() => {
@@ -45,8 +45,8 @@ export default function PaintWindow() {
   const getPos = (e) => {
     const rect = canvasRef.current.getBoundingClientRect();
     return {
-      x: Math.round(e.clientX - rect.left),
-      y: Math.round(e.clientY - rect.top),
+      x: Math.min(W - 1, Math.max(0, Math.round((e.clientX - rect.left) * (W / rect.width)))),
+      y: Math.min(H - 1, Math.max(0, Math.round((e.clientY - rect.top)  * (H / rect.height)))),
     };
   };
 
@@ -175,13 +175,13 @@ export default function PaintWindow() {
   return (
     <div style={{
       display: "flex", flexDirection: "column",
-      background: "#c0c0c0", userSelect: "none",
+      background: "#ece6ff", userSelect: "none",
       fontFamily: "monospace",
     }}>
 
       {/* ── Menu bar ── */}
       <div style={{
-        background: "#d4d0c8", borderBottom: "1px solid #808080",
+        background: "#ece6ff", borderBottom: "1px solid rgba(74,53,102,0.3)",
         padding: "3px 10px", display: "flex", gap: "16px",
         fontSize: "11px",
       }}>
@@ -193,8 +193,8 @@ export default function PaintWindow() {
 
         {/* ── Toolbox ── */}
         <div style={{
-          width: "52px", background: "#d4d0c8",
-          borderRight: "1px solid #808080",
+          width: "52px", background: "#ece6ff",
+          borderRight: "1px solid rgba(74,53,102,0.3)",
           padding: "8px 6px",
           display: "flex", flexDirection: "column",
           gap: "4px", alignItems: "center",
@@ -206,11 +206,10 @@ export default function PaintWindow() {
               onClick={() => setTool(t.id)}
               style={{
                 width: "38px", height: "38px",
-                background: tool === t.id ? "#a0a0c8" : "#d4d0c8",
-                border: tool === t.id
-                  ? "2px inset #808080"
-                  : "2px outset #ffffff",
-                borderRadius: "2px",
+                background: tool === t.id ? "#f4a6c6" : "#ffffff",
+                border: "1.5px solid #4a3566",
+                boxShadow: tool === t.id ? "inset 2px 2px 0 rgba(74,53,102,0.3)" : "2px 2px 0 rgba(74,53,102,0.25)",
+                borderRadius: "4px",
                 cursor: "pointer",
                 display: "flex", alignItems: "center", justifyContent: "center",
                 padding: 0,
@@ -227,7 +226,7 @@ export default function PaintWindow() {
           ))}
 
           {/* Divider */}
-          <div style={{ width: "36px", height: "1px", background: "#808080", margin: "6px 0" }} />
+          <div style={{ width: "36px", height: "1px", background: "rgba(74,53,102,0.3)", margin: "6px 0" }} />
 
           {/* Size dots */}
           {SIZES.map(s => (
@@ -239,9 +238,9 @@ export default function PaintWindow() {
                 width:        s + 6,
                 height:       s + 6,
                 borderRadius: "50%",
-                background:   size === s ? color : "#444",
+                background:   size === s ? color : "#6b5a8a",
                 cursor:       "pointer",
-                outline:      size === s ? "2px solid #000" : "1px solid #888",
+                outline:      size === s ? "2px solid #f48fb1" : "none",
                 margin:       "2px auto",
                 transition:   "all 0.1s",
               }}
@@ -251,18 +250,17 @@ export default function PaintWindow() {
 
         {/* ── Canvas area ── */}
         <div style={{
-          flex: 1, background: "#808080",
+          flex: 1, background: "#d9cff3",
           padding: "10px",
           display: "flex", alignItems: "flex-start",
         }}>
-          <div style={{ position: "relative", lineHeight: 0 }}>
+          <div style={{ position: "relative", lineHeight: 0, border: "2px solid #4a3566", boxShadow: "3px 3px 0 rgba(74,53,102,0.25)" }}>
             <canvas
               ref={canvasRef}
               width={W} height={H}
               style={{
                 display: "block",
                 cursor: "crosshair",
-                border: "2px inset #808080",
               }}
               onMouseDown={onDown}
               onMouseMove={onMove}
@@ -283,7 +281,7 @@ export default function PaintWindow() {
 
       {/* ── Color palette ── */}
       <div style={{
-        background: "#d4d0c8", borderTop: "1px solid #808080",
+        background: "#ece6ff", borderTop: "1px solid rgba(74,53,102,0.3)",
         padding: "6px 10px", display: "flex",
         alignItems: "center", gap: "8px",
       }}>
@@ -291,11 +289,11 @@ export default function PaintWindow() {
         <div style={{
           width: "32px", height: "32px",
           background: color,
-          border: "2px inset #808080",
-          borderRadius: "2px", flexShrink: 0,
+          border: "2px solid #4a3566",
+          borderRadius: "4px", flexShrink: 0,
         }} />
 
-        <div style={{ width: "1px", height: "32px", background: "#808080" }} />
+        <div style={{ width: "1px", height: "32px", background: "rgba(74,53,102,0.3)" }} />
 
         {/* Swatches */}
         <div style={{ display: "flex", flexWrap: "wrap", gap: "3px", maxWidth: "300px" }}>
@@ -307,7 +305,7 @@ export default function PaintWindow() {
                 width:      "20px",
                 height:     "20px",
                 background: c,
-                border:     color === c ? "2px inset #000" : "1px solid #808080",
+                border:     color === c ? "2px solid #4a3566" : "1px solid rgba(74,53,102,0.3)",
                 borderRadius: "1px",
                 cursor:     "pointer",
                 flexShrink: 0,
@@ -328,5 +326,5 @@ const menuBtn = () => ({
   fontSize:    "11px",
   fontFamily:  "monospace",
   padding:     "2px 6px",
-  color:       "#000",
+  color:       "#4a3566",
 });

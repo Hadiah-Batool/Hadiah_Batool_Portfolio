@@ -7,13 +7,13 @@ export default function AboutWindow() {
         Hi, I'm Hadiah Batool
       </h2>
 
-      <p style={{ marginBottom: "12px", lineHeight: "1.9", fontSize: "10px", color: "#3a2a5a" }}>
+      <p style={{ marginBottom: "12px", lineHeight: "1.9", fontSize: "10px", color: "#4a3566" }}>
         With a passion for problem-solving and a love for blending coding with art,
         I'm on a journey to discover which field of CS excites me the most.
         I'm always ready to dive into anything that feels interesting!
       </p>
 
-      <p style={{ marginBottom: "12px", lineHeight: "1.9", fontSize: "10px", color: "#3a2a5a" }}>
+      <p style={{ marginBottom: "12px", lineHeight: "1.9", fontSize: "10px", color: "#4a3566" }}>
         Outside of code I spend time doing digital and conventional art — character
         illustration, pixel art, and whatever medium I'm currently obsessing over.
         That same eye for detail bleeds into everything I build.
@@ -33,7 +33,7 @@ export default function AboutWindow() {
         <p>Open to internships and collabs</p>
       </div>
 
-      <pre style={{ fontSize: "9px", color: "#9090c0", lineHeight: "1.7", fontFamily: "monospace" }}>
+      <pre style={{ fontSize: "9px", color: "#9a8ab8", lineHeight: "1.7", fontFamily: "monospace" }}>
 {`Stack:
   -> C / C++ / Python / Java
   -> SFML / JavaFX / Pygame

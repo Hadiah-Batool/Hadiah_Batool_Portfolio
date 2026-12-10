@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState, useCallback } from "react";
 
-const CELL = 20;
+const CELL = 18;
 const COLS = 24;
 const ROWS = 20;
 const W    = CELL * COLS;
@@ -33,7 +33,7 @@ const initState = () => {
   return { snake, food: randomFood(snake), dir: { x: 1, y: 0 }, nextDir: { x: 1, y: 0 } };
 };
 
-export default function SnakeWindow() {
+export default function SnakeWindow({ active = true }) {
   const canvasRef = useRef(null);
   const stateRef  = useRef(initState());
   const loopRef   = useRef(null);
@@ -41,7 +41,8 @@ export default function SnakeWindow() {
 
   const [phase,   setPhase]   = useState("idle");
   const [score,   setScore]   = useState(0);
-  const [hiScore] = useState(() => parseInt(localStorage.getItem("snake_hi") || "0"));
+  const [savedHi, setSavedHi] = useState(() => parseInt(localStorage.getItem("snake_hi") || "0", 10));
+  const hiScore = Math.max(savedHi, score);
   const [speed,   setSpeed]   = useState(130);
 
   // ── Draw ────────────────────────────────────────────────────
@@ -52,11 +53,11 @@ export default function SnakeWindow() {
     const { snake, food } = stateRef.current;
 
     // Background
-    ctx.fillStyle = "#0d0d1a";
+    ctx.fillStyle = "#1e1530";
     ctx.fillRect(0, 0, W, H);
 
     // Grid lines
-    ctx.strokeStyle = "#1a1a2e";
+    ctx.strokeStyle = "#2c2142";
     ctx.lineWidth = 0.5;
     for (let x = 0; x <= COLS; x++) {
       ctx.beginPath();
@@ -113,7 +114,7 @@ export default function SnakeWindow() {
       // Head eyes
       if (isHead) {
         const { dir } = stateRef.current;
-        ctx.fillStyle = "#1a1a2e";
+        ctx.fillStyle = "#2c2142";
 
         // White eye base
         const ex1 = seg.x * CELL + CELL / 2 + dir.y * 4 + dir.x * 3;
@@ -126,7 +127,7 @@ export default function SnakeWindow() {
         ctx.beginPath(); ctx.arc(ex2, ey2, 2.5, 0, Math.PI * 2); ctx.fill();
 
         // Pupils
-        ctx.fillStyle = "#1a1a2e";
+        ctx.fillStyle = "#2c2142";
         ctx.beginPath(); ctx.arc(ex1 + dir.x * 0.5, ey1 + dir.y * 0.5, 1.2, 0, Math.PI * 2); ctx.fill();
         ctx.beginPath(); ctx.arc(ex2 + dir.x * 0.5, ey2 + dir.y * 0.5, 1.2, 0, Math.PI * 2); ctx.fill();
       }
@@ -165,13 +166,14 @@ export default function SnakeWindow() {
 
   // ── Sync hiScore in its own effect ───────────────────────────
   useEffect(() => {
-    if (score > hiScore) {
-      localStorage.setItem("snake_hi", score);
+    if (score > parseInt(localStorage.getItem("snake_hi") || "0", 10)) {
+      localStorage.setItem("snake_hi", String(score));
     }
-  }, [score, hiScore]);
+  }, [score]);
 
   // ── Start / restart ──────────────────────────────────────────
   const startGame = () => {
+    setSavedHi((b) => Math.max(b, scoreRef.current));
     stateRef.current  = initState();
     scoreRef.current  = 0;
     setScore(0);
@@ -180,7 +182,7 @@ export default function SnakeWindow() {
 
   // ── Game loop ────────────────────────────────────────────────
   useEffect(() => {
-    if (phase === "playing") {
+    if (phase === "playing" && active) {
       draw();
       loopRef.current = setInterval(tick, speed);
     } else {
@@ -188,11 +190,15 @@ export default function SnakeWindow() {
       if (phase === "dead") draw();
     }
     return () => clearInterval(loopRef.current);
-  }, [phase, tick, draw, speed]);
+  }, [phase, tick, draw, speed, active]);
 
   // ── Keyboard ─────────────────────────────────────────────────
   useEffect(() => {
+    if (!active) return;
     const onKey = (e) => {
+      // don't steal keys from text fields in other windows
+      const tag = e.target?.tagName;
+      if (tag === "INPUT" || tag === "TEXTAREA" || e.target?.isContentEditable) return;
       if (DIR[e.key]) {
         e.preventDefault();
         const d   = DIR[e.key];
@@ -201,12 +207,13 @@ export default function SnakeWindow() {
         stateRef.current.nextDir = d;
       }
       if (e.key === " " || e.key === "Enter") {
+        e.preventDefault();
         if (phase !== "playing") startGame();
       }
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  }, [phase]);
+  }, [phase, active]);
 
   // ── Initial draw ─────────────────────────────────────────────
   useEffect(() => { draw(); }, [draw]);
@@ -215,7 +222,7 @@ export default function SnakeWindow() {
   return (
     <div style={{
       display: "flex", flexDirection: "column", alignItems: "center",
-      background: "#0d0d1a", padding: "12px", gap: "10px",
+      background: "#1e1530", padding: "12px", gap: "10px",
       fontFamily: "monospace",
     }}>
 
@@ -226,7 +233,7 @@ export default function SnakeWindow() {
         padding: "0 4px", fontSize: "12px", color: "#c8b6ff",
       }}>
         <span>SCORE <span style={{ color: "#38d8f0", fontWeight: "bold" }}>{score}</span></span>
-        <span style={{ color: "#9090c0", fontSize: "10px", alignSelf: "center" }}>
+        <span style={{ color: "#9a8ab8", fontSize: "10px", alignSelf: "center" }}>
           {phase === "idle"    && "press SPACE to start"}
           {phase === "playing" && "arrow keys to move"}
           {phase === "dead"    && "press SPACE to retry"}
@@ -239,7 +246,7 @@ export default function SnakeWindow() {
         <canvas
           ref={canvasRef}
           width={W} height={H}
-          style={{ border: "2px solid #3a3a5a", borderRadius: "4px", display: "block" }}
+          style={{ border: "2px solid #4a3566", borderRadius: "4px", display: "block" }}
         />
 
         {/* Idle / dead overlay */}
@@ -259,7 +266,7 @@ export default function SnakeWindow() {
                 <div style={{ color: "#c8b6ff", fontSize: "13px" }}>
                   Score: <strong style={{ color: "#38d8f0" }}>{score}</strong>
                 </div>
-                <div style={{ color: "#9090c0", fontSize: "11px" }}>
+                <div style={{ color: "#9a8ab8", fontSize: "11px" }}>
                   Best: <strong style={{ color: "#ce93d8" }}>{hiScore}</strong>
                 </div>
               </>
@@ -274,7 +281,7 @@ export default function SnakeWindow() {
               marginTop:   "8px",
               background:  "#38d8f0",
               border:      "none",
-              color:       "#0d0d1a",
+              color:       "#1e1530",
               fontWeight:  "bold",
               fontFamily:  "monospace",
               fontSize:    "12px",
@@ -291,8 +298,8 @@ export default function SnakeWindow() {
               {[{ label: "Slow", val: 180 }, { label: "Normal", val: 130 }, { label: "Fast", val: 70 }].map(s => (
                 <button key={s.val} onClick={() => setSpeed(s.val)} style={{
                   background:  speed === s.val ? "#1a3a4a" : "transparent",
-                  border:      `1px solid ${speed === s.val ? "#38d8f0" : "#3a3a5a"}`,
-                  color:       speed === s.val ? "#38d8f0" : "#9090c0",
+                  border:      `1px solid ${speed === s.val ? "#38d8f0" : "#4a3566"}`,
+                  color:       speed === s.val ? "#38d8f0" : "#9a8ab8",
                   fontFamily:  "monospace",
                   fontSize:    "10px",
                   padding:     "3px 10px",

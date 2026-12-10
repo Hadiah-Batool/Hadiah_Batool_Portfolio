@@ -25,14 +25,14 @@ export default function ResumeWindow() {
           <h2 style={{
             fontSize:   "20px",
             fontWeight: "bold",
-            color:      "#3a2a5a",
+            color:      "#4a3566",
             margin:     "0 0 4px 0",
           }}>
             resume.pdf
           </h2>
           <span style={{
             fontSize:   "10px",
-            color:      "#9090c0",
+            color:      "#9a8ab8",
             fontFamily: "monospace",
           }}>
             last updated 2026

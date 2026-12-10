@@ -1,281 +1,312 @@
-import { useState, useEffect, useRef } from "react";
+// src/components/DesktopPet.jsx — Mochi, an original pixel pet drawn in code (no image assets)
+import { useState, useEffect, useRef, useCallback } from "react";
+import { C, TASKBAR_H } from "../theme";
+import { playNotify } from "../utils/sound";
 
-import spriteWalkL   from "../assets/karomi_walk_left.png";
-import spriteWalkR   from "../assets/karomi_walk_right.png";
-import spriteSit     from "../assets/karomi_sit.png";
-import spriteExcited from "../assets/karomi_excited.png";
+// ── Pixel art (16 × 14) ────────────────────────────────────────
+// o outline · b body · l belly · p blush/inner ear · e eye · w eye shine
+const PALETTE = { o: C.ink, b: "#d9c9ff", l: "#ebe2ff", p: "#f6a3c4", e: C.ink, w: "#ffffff" };
 
-// ── Sprite definitions ─────────────────────────────────────────
-const SPRITES = {
-  walkL:   { src: spriteWalkL,   frameW: 305, frameH: 305, frames: 4, sheetW: 305 * 4, sheetH: 305 },
-  walkR:   { src: spriteWalkR,   frameW: 305, frameH: 305, frames: 4, sheetW: 305 * 4, sheetH: 305 },
-  sit:     { src: spriteSit,     frameW: 305, frameH: 282, frames: 4, sheetW: 305 * 4, sheetH: 282 },
-  excited: { src: spriteExcited, frameW: 280, frameH: 222, frames: 4, sheetW: 280 * 4, sheetH: 222 },
+const BASE = [
+  "..oo........oo..",
+  ".obbo......obbo.",
+  ".obpboooooobpbo.",
+  "obbbbbbbbbbbbbbo",
+  "obbbbbbbbbbbbbbo",
+  "obbeebbbbbbeebbo",
+  "obbewbbbbbbewbbo",
+  "obppbbbbbbbbppbo",
+  "obbbbbobbobbbbbo",
+  "obbbbbboobbbbbbo",
+  "obbbbbbbbbbbbbbo",
+  "obbbbbllllbbbbbo",
+  ".obbbbbbbbbbbbo.",
+  "..oooo....oooo..",
+];
+
+const withRows = (rows) => BASE.map((r, i) => rows[i] ?? r);
+
+const FRAMES = {
+  idle:   BASE,
+  blink:  withRows({ 5: "obbbbbbbbbbbbbbo", 6: "obbeebbbbbbeebbo" }),
+  happy:  withRows({ 5: "obbbobbbbbbobbbo", 6: "obbobobbbbobobbo" }),
+  sleep:  withRows({ 5: "obbbbbbbbbbbbbbo", 6: "obooobbbbbbooobo", 8: "obbbbbbbbbbbbbbo", 9: "obbbbbboobbbbbbo" }),
+  stepA:  BASE,
+  stepB:  withRows({ 13: "...oo......oo..." }),
 };
 
-const SCALE     = .40;
-const SPEED     = 2.5;
-const FPS       = 100;
-const TASKBAR_H = 48;
+const PX      = 5;              // screen pixels per art pixel (integer = crisp)
+const SPR_W   = 16 * PX;
+const SPR_H   = 14 * PX;
+const SPEED   = 2.5;
+const SLEEP_AFTER = 30000;
 
-const rand    = (min, max) => Math.random() * (max - min) + min;
-const randInt = (min, max) => Math.floor(rand(min, max));
-
-// ── Intro sequence ─────────────────────────────────────────────
 const INTRO = [
-  "hi. i'm kuromi.",
-  "i live here now.",
-  "press W to walk me.",
-  "click me to chat.",
-  "don't open too many windows.",
-  "i'm watching.",
+  "hi! i'm mochi.",
+  "i live on your desktop now.",
+  "A / D to walk me. W to hop.",
+  "click me if you're lonely.",
 ];
 
-// ── Click bubbles ──────────────────────────────────────────────
 const CLICK_BUBBLES = [
-  "what.",
-  "stop poking me",
-  "i'm sitting here",
-  "go away",
-  "...hi i guess",
-  "what do you want",
-  "leave me alone",
-  "ugh.",
-  "yes?",
-  "i'm busy",
-  "ok ok ok",
-  "stop it!!",
+  "hehe that tickles", "hi hi hi!", "<3", "pet me more",
+  "i'm a professional pet", "have you seen her projects?",
+  "boing!", "snacks?", "you're doing great", "mochi mochi",
 ];
 
-// ── Icon open reactions ────────────────────────────────────────
 const ICON_BUBBLES = [
-  "ooh what's that",
-  "opening stuff huh",
-  "nice choice",
-  "go off i guess",
-  "another window??",
-  "busy busy busy",
-  "i see you working",
-  "don't forget about me",
+  "ooh what's that?", "good choice!", "another window!",
+  "i'll wait here", "read it all ok?", "busy busy busy",
 ];
+
+const rand = (a, b) => Math.random() * (b - a) + a;
+const pick = (arr) => arr[Math.floor(Math.random() * arr.length)];
+const isTyping = (e) => {
+  const t = e.target;
+  return t && (t.tagName === "INPUT" || t.tagName === "TEXTAREA" || t.isContentEditable);
+};
+
+function drawFrame(ctx, rows) {
+  ctx.clearRect(0, 0, SPR_W, SPR_H);
+  rows.forEach((row, y) => {
+    for (let x = 0; x < row.length; x++) {
+      const ch = row[x];
+      if (ch === ".") continue;
+      ctx.fillStyle = PALETTE[ch];
+      ctx.fillRect(x * PX, y * PX, PX, PX);
+    }
+  });
+}
 
 export default function DesktopPet() {
-  const [x,      setX]      = useState(() => rand(window.innerWidth - 300, window.innerWidth - 200));
-  const [action, setAction] = useState("sit");
-  const [frame,  setFrame]  = useState(0);
+  const [x,      setX]      = useState(() => window.innerWidth - 220);
+  const [mood,   setMood]   = useState("idle");   // idle | walk | happy | sleep
+  const [facing, setFacing] = useState(1);        // 1 right, -1 left
+  const [tick,   setTick]   = useState(0);
+  const [hop,    setHop]    = useState(false);
   const [bubble, setBubble] = useState(null);
 
-  const xRef        = useRef(x);
-  const actionRef   = useRef("sit");
-  const frameRef    = useRef(0);
-  const bubbleRef   = useRef(null);
-  const keysRef     = useRef({ w: false, a: false, d: false });
-  const movingRef   = useRef(false);
+  const canvasRef = useRef(null);
+  const xRef      = useRef(x);
+  const moodRef   = useRef(mood);
+  const keys      = useRef({ a: false, d: false });
+  const wander    = useRef(0);                      // >0 = auto-walk frames remaining
+  const lastPoke  = useRef(0);
+  const timers    = useRef(new Set());
 
-  // ── Derived display size ───────────────────────────────────
-  const getSpriteInfo = (act) => {
-    const s = SPRITES[act];
-    return { ...s, dispW: s.frameW * SCALE, dispH: s.frameH * SCALE };
-  };
+  // Timers that are always cleaned up on unmount
+  const later = useCallback((fn, ms) => {
+    const id = setTimeout(() => { timers.current.delete(id); fn(); }, ms);
+    timers.current.add(id);
+    return id;
+  }, []);
 
-  const info = getSpriteInfo(action);
-  const petY = window.innerHeight - info.dispH - TASKBAR_H - 4;
-
-  // ── Show bubble ────────────────────────────────────────────
-  const showBubble = (text, duration = 3000) => {
-    if (bubbleRef.current) clearTimeout(bubbleRef.current);
+  const bubbleTimer = useRef(null);
+  const say = useCallback((text, ms = 2800) => {
+    clearTimeout(bubbleTimer.current);
     setBubble(text);
-    bubbleRef.current = setTimeout(() => setBubble(null), duration);
-  };
+    bubbleTimer.current = later(() => setBubble(null), ms);
+  }, [later]);
 
-  // ── Set action helper ──────────────────────────────────────
-  const setAct = (act) => {
-    actionRef.current = act;
-    frameRef.current  = 0;
-    setAction(act);
-    setFrame(0);
-  };
+  const setMoodBoth = useCallback((m) => { moodRef.current = m; setMood(m); }, []);
 
-  // ── Intro sequence on mount ────────────────────────────────
+  const wake = useCallback(() => {
+    lastPoke.current = Date.now();
+    if (moodRef.current === "sleep") setMoodBoth("idle");
+  }, [setMoodBoth]);
+
+  const cheer = useCallback((text) => {
+    wake();
+    setMoodBoth("happy");
+    setHop(true);
+    later(() => setHop(false), 260);
+    if (text) say(text);
+    later(() => { if (moodRef.current === "happy") setMoodBoth("idle"); }, 1400);
+  }, [wake, setMoodBoth, say, later]);
+
+  // ── Cleanup all timers on unmount ──────────────────────────
   useEffect(() => {
-    let i = 0;
-    const next = () => {
-      if (i < INTRO.length) {
-        showBubble(INTRO[i], 2200);
-        i++;
-        setTimeout(next, 2600);
-      } else {
-        setAct("sit");
+    const set = timers.current;
+    return () => { set.forEach(clearTimeout); set.clear(); };
+  }, []);
+
+  // ── Intro (once per browser session) ───────────────────────
+  useEffect(() => {
+    lastPoke.current = Date.now();
+    if (sessionStorage.getItem("mochi_intro")) return;
+    sessionStorage.setItem("mochi_intro", "1");
+    INTRO.forEach((line, i) => later(() => say(line, 2400), 1200 + i * 2800));
+  }, [later, say]);
+
+  // ── Draw current frame ─────────────────────────────────────
+  useEffect(() => {
+    const ctx = canvasRef.current?.getContext("2d");
+    if (!ctx) return;
+    let rows;
+    if (mood === "walk")       rows = tick % 2 ? FRAMES.stepB : FRAMES.stepA;
+    else if (mood === "happy") rows = FRAMES.happy;
+    else if (mood === "sleep") rows = FRAMES.sleep;
+    else                       rows = tick % 12 === 0 ? FRAMES.blink : FRAMES.idle;
+    drawFrame(ctx, rows);
+  }, [mood, tick]);
+
+  // ── Animation clock (frames + sleep check) ─────────────────
+  useEffect(() => {
+    const iv = setInterval(() => {
+      setTick((t) => t + 1);
+      if (moodRef.current === "idle" && Date.now() - lastPoke.current > SLEEP_AFTER) {
+        setMoodBoth("sleep");
       }
-    };
-    const t = setTimeout(next, 800);
-    return () => clearTimeout(t);
-  }, []);
-
-  // ── Frame animation ────────────────────────────────────────
-  useEffect(() => {
-    const iv = setInterval(() => {
-      const s = SPRITES[actionRef.current];
-      frameRef.current = (frameRef.current + 1) % s.frames;
-      setFrame(frameRef.current);
-    }, FPS);
+    }, 220);
     return () => clearInterval(iv);
-  }, []);
+  }, [setMoodBoth]);
 
-  // ── Keyboard listeners ─────────────────────────────────────
+  // ── Keyboard: A / D walk, W hop (ignored while typing) ─────
   useEffect(() => {
-    const onDown = (e) => {
-      if (e.key === "w" || e.key === "W") keysRef.current.w = true;
-      if (e.key === "a" || e.key === "A") keysRef.current.a = true;
-      if (e.key === "d" || e.key === "D") keysRef.current.d = true;
+    const down = (e) => {
+      if (isTyping(e) || e.ctrlKey || e.metaKey || e.altKey) return;
+      const k = e.key.toLowerCase();
+      if (k === "a" || k === "d") { keys.current[k] = true; wake(); }
+      if (k === "w" && !e.repeat) cheer();
     };
-    const onUp = (e) => {
-      if (e.key === "w" || e.key === "W") keysRef.current.w = false;
-      if (e.key === "a" || e.key === "A") keysRef.current.a = false;
-      if (e.key === "d" || e.key === "D") keysRef.current.d = false;
+    const up = (e) => {
+      const k = e.key.toLowerCase();
+      if (k === "a" || k === "d") keys.current[k] = false;
     };
-    window.addEventListener("keydown", onDown);
-    window.addEventListener("keyup",   onUp);
+    const blur = () => { keys.current = { a: false, d: false }; };
+    window.addEventListener("keydown", down);
+    window.addEventListener("keyup", up);
+    window.addEventListener("blur", blur);
     return () => {
-      window.removeEventListener("keydown", onDown);
-      window.removeEventListener("keyup",   onUp);
+      window.removeEventListener("keydown", down);
+      window.removeEventListener("keyup", up);
+      window.removeEventListener("blur", blur);
     };
-  }, []);
+  }, [wake, cheer]);
 
-  // ── Movement loop ──────────────────────────────────────────
+  // ── Movement loop (keys + occasional wandering) ────────────
   useEffect(() => {
     const iv = setInterval(() => {
-      const { dispW } = getSpriteInfo(actionRef.current);
-      const maxX      = window.innerWidth - dispW - 8;
-      const k         = keysRef.current;
+      const k = keys.current;
+      let dir = k.d ? 1 : k.a ? -1 : 0;
 
-      const goRight = k.w || k.d;
-      const goLeft  = k.a;
+      if (!dir && wander.current > 0) {
+        wander.current -= 1;
+        dir = wander.current > 0 ? Math.sign(wander.dir) : 0;
+      }
 
-      if (goRight) {
-        if (actionRef.current !== "walkR") setAct("walkR");
-        xRef.current = Math.min(xRef.current + SPEED, maxX);
-        setX(xRef.current);
-        movingRef.current = true;
-      } else if (goLeft) {
-        if (actionRef.current !== "walkL") setAct("walkL");
-        xRef.current = Math.max(xRef.current - SPEED, 8);
-        setX(xRef.current);
-        movingRef.current = true;
-      } else {
-        if (movingRef.current) {
-          setAct("sit");
-          movingRef.current = false;
-        }
+      if (dir) {
+        const maxX = window.innerWidth - SPR_W - 8;
+        const next = Math.min(Math.max(xRef.current + dir * SPEED, 8), maxX);
+        if (next === xRef.current) wander.current = 0;    // hit an edge
+        xRef.current = next;
+        setX(next);
+        setFacing(dir);
+        if (moodRef.current !== "walk") setMoodBoth("walk");
+      } else if (moodRef.current === "walk") {
+        setMoodBoth("idle");
       }
     }, 16);
     return () => clearInterval(iv);
+  }, [setMoodBoth]);
+
+  // ── Random little strolls while idle ───────────────────────
+  useEffect(() => {
+    let id;
+    const schedule = () => {
+      id = setTimeout(() => {
+        if (moodRef.current === "idle" && Math.random() < 0.5) {
+          wander.current = Math.round(rand(40, 110));
+          wander.dir = Math.random() < 0.5 ? -1 : 1;
+        }
+        schedule();
+      }, rand(7000, 14000));
+    };
+    schedule();
+    return () => clearTimeout(id);
   }, []);
 
-  // ── Window resize ──────────────────────────────────────────
+  // ── Keep on screen when the browser resizes ────────────────
   useEffect(() => {
     const onResize = () => {
-      const { dispW } = getSpriteInfo(actionRef.current);
-      const maxX      = window.innerWidth - dispW - 8;
-      if (xRef.current > maxX) {
-        xRef.current = maxX;
-        setX(maxX);
-      }
+      const maxX = window.innerWidth - SPR_W - 8;
+      if (xRef.current > maxX) { xRef.current = maxX; setX(maxX); }
     };
     window.addEventListener("resize", onResize);
     return () => window.removeEventListener("resize", onResize);
   }, []);
 
-  // ── Icon open event ────────────────────────────────────────
+  // ── React to desktop icons opening ─────────────────────────
   useEffect(() => {
-    const handler = () => {
-      setAct("excited");
-      showBubble(ICON_BUBBLES[randInt(0, ICON_BUBBLES.length)], 2500);
-      setTimeout(() => {
-        if (!movingRef.current) setAct("sit");
-      }, 1800);
-    };
+    const handler = () => cheer(pick(ICON_BUBBLES));
     window.addEventListener("iconOpen", handler);
     return () => window.removeEventListener("iconOpen", handler);
-  }, []);
+  }, [cheer]);
 
-  // ── Click handler ──────────────────────────────────────────
   const handleClick = (e) => {
     e.stopPropagation();
-    showBubble(CLICK_BUBBLES[randInt(0, CLICK_BUBBLES.length)], 2500);
-    setAct("excited");
-    setTimeout(() => {
-      if (!movingRef.current) setAct("sit");
-    }, 700);
+    playNotify();
+    cheer(pick(CLICK_BUBBLES));
   };
 
-  // ── Sprite crop ────────────────────────────────────────────
-  const bgX = -(frame * info.frameW * SCALE);
+  const shownBubble = bubble ?? (mood === "sleep" ? "z z z" : null);
 
   return (
     <div
       onClick={handleClick}
-      title="click me · W/A/D to walk"
+      title="Mochi · click me · A/D to walk · W to hop"
+      role="button"
+      aria-label="Mochi the desktop pet"
       style={{
         position:   "fixed",
         left:       x,
-        top:        petY,
-        width:      info.dispW,
-        height:     info.dispH,
-        zIndex:     100,
-        cursor:     "pointer",
+        bottom:     TASKBAR_H + 2,
+        width:      SPR_W,
+        height:     SPR_H,
+        zIndex:     9000,
         userSelect: "none",
       }}
     >
-      {/* ── Speech bubble ── */}
-      {bubble && (
+      {shownBubble && (
         <div style={{
           position:     "absolute",
-          bottom:       info.dispH + 8,
+          bottom:       SPR_H + 10,
           left:         "50%",
           transform:    "translateX(-50%)",
-          background:   "#ffffff",
-          border:       "2px solid #3a1a5a",
+          background:   C.white,
+          border:       `2px solid ${C.ink}`,
           borderRadius: "6px",
-          padding:      "6px 10px",
+          padding:      "6px 9px",
           whiteSpace:   "nowrap",
-          boxShadow:    "3px 3px 0px #3a1a5a",
+          boxShadow:    `3px 3px 0 ${C.ink}`,
           animation:    "petbubble 0.15s ease",
-          zIndex:       101,
+          fontFamily:   "'Press Start 2P', monospace",
+          fontSize:     "7px",
+          lineHeight:   1.6,
+          color:        C.ink,
+          opacity:      bubble ? 1 : 0.8,
         }}>
+          {shownBubble}
           <span style={{
-            fontFamily: "'Press Start 2P', monospace",
-            fontSize:   "7px",
-            color:      "#3a1a5a",
-            lineHeight: "1.6",
-          }}>
-            {bubble}
-          </span>
-          <div style={{
-            position: "absolute", bottom: "-9px", left: "50%",
-            transform: "translateX(-50%)", width: 0, height: 0,
+            position: "absolute", bottom: "-8px", left: "50%", transform: "translateX(-50%)",
             borderLeft: "6px solid transparent", borderRight: "6px solid transparent",
-            borderTop: "8px solid #3a1a5a",
-          }} />
-          <div style={{
-            position: "absolute", bottom: "-6px", left: "50%",
-            transform: "translateX(-50%)", width: 0, height: 0,
-            borderLeft: "4px solid transparent", borderRight: "4px solid transparent",
-            borderTop: "6px solid #ffffff",
+            borderTop: `7px solid ${C.ink}`,
           }} />
         </div>
       )}
 
-      {/* ── Sprite ── */}
-      <div style={{
-        width:              info.dispW,
-        height:             info.dispH,
-        backgroundImage:    `url(${info.src})`,
-        backgroundSize:     `${info.sheetW * SCALE}px ${info.sheetH * SCALE}px`,
-        backgroundPosition: `${bgX}px 0px`,
-        backgroundRepeat:   "no-repeat",
-        imageRendering:     "pixelated",
-      }} />
+      <canvas
+        ref={canvasRef}
+        width={SPR_W}
+        height={SPR_H}
+        style={{
+          display:        "block",
+          imageRendering: "pixelated",
+          transform:      `scaleX(${facing}) translateY(${hop ? -10 : mood === "walk" && tick % 2 ? -PX : 0}px)`,
+          transition:     "transform 0.12s ease-out",
+          filter:         "drop-shadow(2px 3px 0 rgba(74,53,102,0.25))",
+        }}
+      />
 
       <style>{`
         @keyframes petbubble {

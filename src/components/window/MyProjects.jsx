@@ -4,7 +4,7 @@ import { PROJECTS } from "../../data/Projects";
 import { TAG_COLORS } from "../../data/Tag_Colors";
 
 function Tag({ label }) {
-  const c = TAG_COLORS[label] ?? { bg: "#f3f0ff", border: "#9090c0", text: "#3a2a5a" };
+  const c = TAG_COLORS[label] ?? { bg: "#f3f0ff", border: "#9a8ab8", text: "#4a3566" };
   return (
     <span style={{
       fontSize:        "7px",
@@ -73,7 +73,7 @@ function FolderItem({ project, onOpen }) {
 
       <span style={{
         fontSize:   "8px",
-        color:      "#3a2a5a",
+        color:      "#4a3566",
         fontWeight: hover ? "bold" : "normal",
         textAlign:  "center",
         lineHeight: 1.3,
@@ -93,7 +93,7 @@ export default function ProjectsWindow({ onOpenProject }) {
   return (
     <div style={{ fontFamily: "inherit" }}>
       <pre style={{
-        fontSize: "8px", color: "#9090c0",
+        fontSize: "8px", color: "#9a8ab8",
         marginBottom: "14px", lineHeight: "1.5", fontFamily: "monospace",
       }}>
 {`> projects/
