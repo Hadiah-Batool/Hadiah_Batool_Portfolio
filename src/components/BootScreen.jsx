@@ -59,20 +59,28 @@ export default function BootScreen({ onDone }) {
 
   // ── BIOS ──────────────────────────────────────────────────
   if (phase === "bios") return (
-    <div style={{ ...fullscreen("#120c1c"), cursor: "pointer" }}>
-      <div style={{ fontFamily: "monospace", fontSize: "13px", color: "#c9b8ec", padding: "32px", lineHeight: "1.8" }}>
-        <div style={{ color: C.pink, fontSize: "15px", marginBottom: "12px", fontWeight: "bold" }}>
-          HadiahOS BIOS v2.08 — FAST-NUCES Edition
+    <div style={{ ...fullscreen(SKY_GRADIENT), cursor: "pointer" }}>
+      <div style={{
+        fontFamily: "monospace", fontSize: "13px", color: C.white, padding: "32px", lineHeight: "1.8",
+        textShadow: `1px 1px 0 ${C.ink}`,
+      }}>
+        <div style={{ display: "flex", alignItems: "center", gap: "12px", marginBottom: "14px" }}>
+          <Logo size={26} />
+          <span style={{ fontSize: "15px", fontWeight: "bold" }}>HadiahOS BIOS v2.08 — FAST-NUCES Edition</span>
         </div>
-        <div><span style={{ color: C.lilac }}>CPU:</span> Creative Thinker @ 3.59 GHz</div>
-        <div><span style={{ color: C.lilac }}>RAM:</span> 8192MB Imagination</div>
-        <div><span style={{ color: C.lilac }}>BOOT:</span> Portfolio Drive [C:]</div>
+        <div><span style={biosLabel}>CPU:</span> Creative Thinker @ 3.59 GHz</div>
+        <div><span style={biosLabel}>RAM:</span> 8192MB Imagination</div>
+        <div><span style={biosLabel}>BOOT:</span> Portfolio Drive [C:]</div>
         <br />
-        <div>Detecting hardware...{"  "}<span style={{ color: C.mint }}>OK</span></div>
-        <div>Loading boot sector...{"  "}<span style={{ color: C.mint }}>OK</span></div>
-        <div>Initializing HadiahOS...{"  "}<span style={{ color: C.mint }}>OK</span></div>
+        <div>Detecting hardware...{"  "}<span style={biosOk}>OK</span></div>
+        <div>Loading boot sector...{"  "}<span style={biosOk}>OK</span></div>
+        <div>Initializing HadiahOS...{"  "}<span style={biosOk}>OK</span></div>
         <br />
-        <div style={{ color: C.pink, animation: "blink 1s step-end infinite" }}>
+        <div style={{
+          display: "inline-block", padding: "2px 10px", background: C.cream, color: C.ink,
+          border: `2px solid ${C.ink}`, borderRadius: "4px", textShadow: "none",
+          boxShadow: "3px 3px 0 rgba(74,53,102,0.35)", animation: "blink 1.2s step-end infinite",
+        }}>
           Press any key to continue_
         </div>
       </div>
@@ -186,7 +194,7 @@ function Scanlines() {
     <>
       <div style={{
         position: "absolute", inset: 0, pointerEvents: "none",
-        background: "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(0,0,0,0.08) 2px, rgba(0,0,0,0.08) 4px)",
+        background: "repeating-linear-gradient(0deg, transparent, transparent 2px, rgba(255,255,255,0.08) 2px, rgba(255,255,255,0.08) 4px)",
       }} />
       <Keyframes />
     </>
@@ -203,6 +211,9 @@ function Keyframes() {
     `}</style>
   );
 }
+
+const biosLabel = { color: "#ffe0ee", fontWeight: "bold" };
+const biosOk    = { color: "#c9f7d4", fontWeight: "bold" };
 
 const barStyle = (edge) => ({
   position: "absolute", [edge]: 0, left: 0, right: 0, height: "44px",

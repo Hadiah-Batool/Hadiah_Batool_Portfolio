@@ -30,4 +30,4 @@ export const TASKBAR_H = 40;
 
 // Sky gradient shared by wallpaper + boot screen
 export const SKY_GRADIENT =
-  "linear-gradient(180deg, #4f8fe8 0%, #7fb3f5 45%, #b5d6fc 80%, #d6e9ff 100%)";
+  "linear-gradient(180deg, #2a72ec 0%, #4f93f2 45%, #8cc4fa 85%, #b9dcfd 100%)";
