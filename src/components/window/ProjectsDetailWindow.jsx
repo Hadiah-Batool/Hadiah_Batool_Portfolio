@@ -3,7 +3,7 @@ import { TAG_COLORS } from "../../data/Tag_Colors";
 import githubIcon from "../../assets/GitHub_ICon.png";
 
 function Tag({ label }) {
-  const c = TAG_COLORS[label] ?? { bg: "#f3f0ff", border: "#9090c0", text: "#3a2a5a" };
+  const c = TAG_COLORS[label] ?? { bg: "#f3f0ff", border: "#9a8ab8", text: "#4a3566" };
   return (
     <span style={{
       fontSize:        "10px",
@@ -44,7 +44,7 @@ function ScreenshotCarousel({ shots, color }) {
     <div style={{ marginBottom: "18px" }}>
       <span style={{
         fontSize:     "10px",
-        color:        "#9090c0",
+        color:        "#9a8ab8",
         fontFamily:   "monospace",
         display:      "block",
         marginBottom: "8px",
@@ -166,7 +166,7 @@ export default function ProjectDetailWindow({ project }) {
         <h2 style={{
           fontSize:   "20px",
           fontWeight: "bold",
-          color:      "#3a2a5a",
+          color:      "#4a3566",
           margin:     0,
           lineHeight: 1.3,
         }}>
@@ -174,7 +174,7 @@ export default function ProjectDetailWindow({ project }) {
         </h2>
         <span style={{
           fontSize:        "10px",
-          color:           "#9090c0",
+          color:           "#9a8ab8",
           backgroundColor: "rgba(144,144,192,0.15)",
           padding:         "3px 10px",
           borderRadius:    "8px",
@@ -202,7 +202,7 @@ export default function ProjectDetailWindow({ project }) {
       {/* Detail */}
       <p style={{
         fontSize:   "11px",
-        color:      "#5a4a7a",
+        color:      "#6b5a8a",
         lineHeight: "1.9",
         margin:     "0 0 18px 0",
       }}>
@@ -216,7 +216,7 @@ export default function ProjectDetailWindow({ project }) {
       <div style={{ marginBottom: "20px" }}>
         <span style={{
           fontSize:     "10px",
-          color:        "#9090c0",
+          color:        "#9a8ab8",
           fontFamily:   "monospace",
           display:      "block",
           marginBottom: "8px",

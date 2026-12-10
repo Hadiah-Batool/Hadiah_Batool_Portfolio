@@ -45,13 +45,13 @@ export default function NotepadWindow() {
     <div style={{
       display: "flex", flexDirection: "column",
       fontFamily: "'Courier New', monospace",
-      background: "#ffffff", height: "100%",
+      background: "#fff8fb", height: "100%",
     }}>
 
       {/* ── Menu bar ── */}
       <div style={{
-        background: "#f0f0f0",
-        borderBottom: "1px solid #ccc",
+        background: "#ece6ff",
+        borderBottom: "1px solid rgba(74,53,102,0.2)",
         padding: "3px 8px",
         display: "flex", gap: "4px",
         fontSize: "11px",
@@ -61,7 +61,7 @@ export default function NotepadWindow() {
         <MenuBtn onClick={handleCopy} label="Copy All" />
         <div style={{ marginLeft: "auto", display: "flex", alignItems: "center", gap: "8px" }}>
           <label style={{
-            fontSize: "10px", color: "#555", cursor: "pointer",
+            fontSize: "10px", color: "#4a3566", cursor: "pointer",
             display: "flex", alignItems: "center", gap: "4px",
           }}>
             <input
@@ -91,28 +91,28 @@ export default function NotepadWindow() {
           fontSize: "13px",
           fontFamily: "'Courier New', monospace",
           lineHeight: "1.7",
-          color: "#1a1a1a",
-          background: "#ffffff",
+          color: "#4a3566",
+          background: "#fff8fb",
           whiteSpace: wordWrap ? "pre-wrap" : "pre",
           overflowWrap: wordWrap ? "break-word" : "normal",
           overflowX: wordWrap ? "hidden" : "auto",
-          minHeight: "400px",
+          minHeight: "340px",
         }}
       />
 
       {/* ── Status bar ── */}
       <div style={{
-        background: "#f0f0f0",
-        borderTop: "1px solid #ccc",
+        background: "#ece6ff",
+        borderTop: "1px solid rgba(74,53,102,0.2)",
         padding: "3px 12px",
         display: "flex", gap: "20px",
-        fontSize: "10px", color: "#666",
+        fontSize: "10px", color: "#6b5a8a",
         fontFamily: "monospace",
       }}>
         <span>Ln {lineCount}</span>
         <span>Words {wordCount}</span>
         <span>Chars {charCount}</span>
-        <span style={{ marginLeft: "auto", color: saved ? "#4caf50" : "#ff6b35", fontWeight: "bold" }}>
+        <span style={{ marginLeft: "auto", color: saved ? "#3f8f5a" : "#c2669a", fontWeight: "bold" }}>
           {saved ? "Saved" : "Unsaved — Ctrl+S"}
         </span>
       </div>
@@ -123,14 +123,14 @@ export default function NotepadWindow() {
 
 const MenuBtn = ({ onClick, label, highlight }) => (
   <button onClick={onClick} style={{
-    background:   highlight ? "#fff3cd" : "transparent",
-    border:       highlight ? "1px solid #ffc107" : "1px solid transparent",
+    background:   highlight ? "#ffe0ee" : "transparent",
+    border:       highlight ? "1px solid #f48fb1" : "1px solid transparent",
     borderRadius: "3px",
     cursor:       "pointer",
     fontSize:     "11px",
     fontFamily:   "monospace",
     padding:      "2px 8px",
-    color:        highlight ? "#b8860b" : "#000",
+    color:        highlight ? "#c2669a" : "#4a3566",
     fontWeight:   highlight ? "bold" : "normal",
   }}>
     {label}

@@ -1,16 +1,31 @@
-# React + Vite
+# HadiahOS — portfolio
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+A Windows XP–inspired desktop portfolio built with React + Vite, deployed on Vercel.
 
-Currently, two official plugins are available:
+## Run locally
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+```bash
+npm install
+npm run dev
+```
 
-## React Compiler
+## Structure
 
-The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
+- `src/theme.js` — the single color palette used everywhere
+- `src/apps.js` — desktop apps (icon + label), shared by desktop, Start menu and taskbar
+- `src/components/Wallpaper.jsx` — pastel hills wallpaper (pure SVG)
+- `src/components/DesktopPet.jsx` — Mochi, the pixel pet (drawn in code)
+- `src/components/Windows.jsx` — draggable window frame
+- `api/visit.js` — Vercel function behind the visitor counter
 
-## Expanding the ESLint configuration
+## Visitor counter setup (one-time)
 
-If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.
+The counter stores its total in Upstash Redis.
+
+1. Vercel dashboard → your project → **Storage** → **Create / Connect** → **Upstash Redis** (free plan).
+2. Connect it to this project. Vercel injects `KV_REST_API_URL` and `KV_REST_API_TOKEN`
+   (or `UPSTASH_REDIS_REST_URL` / `UPSTASH_REDIS_REST_TOKEN`) automatically.
+3. Redeploy.
+
+Until that is done (and in `npm run dev`, which doesn't run `/api`), the counter shows `------`.
+To test the API locally, use `vercel dev` after `vercel env pull`.

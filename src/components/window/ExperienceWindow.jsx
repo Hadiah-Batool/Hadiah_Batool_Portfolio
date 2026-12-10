@@ -40,7 +40,7 @@ export default function ExperienceWindow() {
     <div style={{ fontFamily: "inherit", display: "flex", flexDirection: "column" }}>
 
       <pre style={{
-        fontSize: "8px", color: "#9090c0",
+        fontSize: "8px", color: "#9a8ab8",
         marginBottom: "16px", lineHeight: "1.5", fontFamily: "monospace",
       }}>
 {`> experience.log
@@ -54,7 +54,7 @@ export default function ExperienceWindow() {
           <div style={{ display: "flex", flexDirection: "column", alignItems: "center", width: "16px", flexShrink: 0 }}>
             <div style={{
               width: "10px", height: "10px", borderRadius: "50%",
-              backgroundColor: "#ce93d8", border: "2px solid #9090c0",
+              backgroundColor: "#ce93d8", border: "2px solid #9a8ab8",
               flexShrink: 0, marginTop: "4px",
             }} />
             {i < entries.length - 1 && (
@@ -69,11 +69,11 @@ export default function ExperienceWindow() {
           {/* Content */}
           <div style={{ flex: 1, paddingBottom: "22px" }}>
             <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-start", marginBottom: "2px" }}>
-              <span style={{ fontSize: "11px", fontWeight: "bold", color: "#3a2a5a", lineHeight: 1.4 }}>
+              <span style={{ fontSize: "11px", fontWeight: "bold", color: "#4a3566", lineHeight: 1.4 }}>
                 {e.role}
               </span>
               <span style={{
-                fontSize: "7px", color: "#9090c0",
+                fontSize: "7px", color: "#9a8ab8",
                 backgroundColor: "rgba(144,144,192,0.15)",
                 padding: "2px 8px", borderRadius: "10px",
                 border: "1px solid rgba(144,144,192,0.3)",
@@ -87,7 +87,7 @@ export default function ExperienceWindow() {
             <div style={{ display: "flex", gap: "8px", alignItems: "center", marginBottom: "4px", flexWrap: "wrap" }}>
               <span style={{ fontSize: "9px", color: "#ce93d8" }}>{e.company}</span>
               <span style={{
-                fontSize: "7px", color: "#9090c0",
+                fontSize: "7px", color: "#9a8ab8",
                 backgroundColor: "rgba(206,147,216,0.15)",
                 padding: "1px 6px", borderRadius: "8px",
                 border: "1px solid rgba(206,147,216,0.3)",
@@ -100,7 +100,7 @@ export default function ExperienceWindow() {
 
             <ul style={{ margin: 0, padding: 0, listStyle: "none", display: "flex", flexDirection: "column", gap: "3px" }}>
               {e.bullets.map((b, j) => (
-                <li key={j} style={{ display: "flex", gap: "6px", fontSize: "9px", color: "#5a4a7a" }}>
+                <li key={j} style={{ display: "flex", gap: "6px", fontSize: "9px", color: "#6b5a8a" }}>
                   <span style={{ color: "#ce93d8", flexShrink: 0 }}>—</span>
                   {b}
                 </li>

@@ -1,26 +1,26 @@
-import indicium1 from "../assets/screenshots/Indicium_SS/login.png";
-import indicium2 from "../assets/screenshots/Indicium_SS/home.png";
-import indicium3 from "../assets/screenshots/Indicium_SS/cases.png";
-import indicium4 from "../assets/screenshots/Indicium_SS/evidence.png";
+import indicium1 from "../assets/screenshots/Indicium_SS/login.webp";
+import indicium2 from "../assets/screenshots/Indicium_SS/home.webp";
+import indicium3 from "../assets/screenshots/Indicium_SS/cases.webp";
+import indicium4 from "../assets/screenshots/Indicium_SS/evidence.webp";
 
-import chrono1 from "../assets/screenshots/Chrono_Trigger_SS/chrono_1.png";
-import chrono2 from "../assets/screenshots/Chrono_Trigger_SS/chrono_2.png";
-import chrono3 from "../assets/screenshots/Chrono_Trigger_SS/chrono_3.png";
-import chrono4 from "../assets/screenshots/Chrono_Trigger_SS/chrono_4.png";
-import chrono5 from "../assets/screenshots/Chrono_Trigger_SS/chrono_5.png";
-import chrono6 from "../assets/screenshots/Chrono_Trigger_SS/chrono_6.png";
+import chrono1 from "../assets/screenshots/Chrono_Trigger_SS/chrono_1.webp";
+import chrono2 from "../assets/screenshots/Chrono_Trigger_SS/chrono_2.webp";
+import chrono3 from "../assets/screenshots/Chrono_Trigger_SS/chrono_3.webp";
+import chrono4 from "../assets/screenshots/Chrono_Trigger_SS/chrono_4.webp";
+import chrono5 from "../assets/screenshots/Chrono_Trigger_SS/chrono_5.webp";
+import chrono6 from "../assets/screenshots/Chrono_Trigger_SS/chrono_6.webp";
 
-import dsa1 from "../assets/screenshots/DSA_Visualizer_SS/DSA_V1.png";
-import dsa2 from "../assets/screenshots/DSA_Visualizer_SS/DSA_V2.png";
-import dsa3 from "../assets/screenshots/DSA_Visualizer_SS/DSA_V3.png";
-import dsa4 from "../assets/screenshots/DSA_Visualizer_SS/DSA_V4.png";
-import dsa5 from "../assets/screenshots/DSA_Visualizer_SS/DSA_V5.png";
-import dsa6 from "../assets/screenshots/DSA_Visualizer_SS/DSA_V6.png";
+import dsa1 from "../assets/screenshots/DSA_Visualizer_SS/DSA_V1.webp";
+import dsa2 from "../assets/screenshots/DSA_Visualizer_SS/DSA_V2.webp";
+import dsa3 from "../assets/screenshots/DSA_Visualizer_SS/DSA_V3.webp";
+import dsa4 from "../assets/screenshots/DSA_Visualizer_SS/DSA_V4.webp";
+import dsa5 from "../assets/screenshots/DSA_Visualizer_SS/DSA_V5.webp";
+import dsa6 from "../assets/screenshots/DSA_Visualizer_SS/DSA_V6.webp";
 
-import sonic_1 from "../assets/screenshots/Sonic_SS/Sonic_1.jpeg"
-import sonic_2 from "../assets/screenshots/Sonic_SS/Sonic_2.jpeg"
-import sonic_3 from "../assets/screenshots/Sonic_SS/Sonic_3.jpeg"
-import sonic_4 from "../assets/screenshots/Sonic_SS/Sonic_4.jpeg"
+import sonic_1 from "../assets/screenshots/Sonic_SS/Sonic_1.webp"
+import sonic_2 from "../assets/screenshots/Sonic_SS/Sonic_2.webp"
+import sonic_3 from "../assets/screenshots/Sonic_SS/Sonic_3.webp"
+import sonic_4 from "../assets/screenshots/Sonic_SS/Sonic_4.webp"
 
 
 

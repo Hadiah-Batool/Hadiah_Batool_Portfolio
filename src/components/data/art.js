@@ -3,10 +3,10 @@
 import d1 from "../../assets/art/digital/ButterFly_V2.png";
 import d2 from "../../assets/art/digital/Flowers.png";
 
-import c1 from "../../assets/art/conventional/conventional_1.jpg";
-import c2 from "../../assets/art/conventional/conventional_2.jpg";
-import c3 from "../../assets/art/conventional/conventional_3.jpg";
-import c4 from "../../assets/art/conventional/conventional_4.jpg";
+import c1 from "../../assets/art/conventional/conventional_1.webp";
+import c2 from "../../assets/art/conventional/conventional_2.webp";
+import c3 from "../../assets/art/conventional/conventional_3.webp";
+import c4 from "../../assets/art/conventional/conventional_4.webp";
 
 export const ART = {
   digital: [

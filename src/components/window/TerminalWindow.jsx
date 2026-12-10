@@ -169,7 +169,7 @@ export default function TerminalWindow({ onOpen }) {
     <div
       onClick={() => inputRef.current?.focus()}
       style={{
-        backgroundColor: "#0d0d1a",
+        backgroundColor: "#1e1530",
         borderRadius:    "8px",
         padding:         "16px",
         fontFamily:      "monospace",

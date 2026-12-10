@@ -1,27 +1,30 @@
-/* src/index.css */
-/* Google Fonts loaded via <link> in index.html to avoid render-blocking @import */
+/* src/index.css — Google Fonts are loaded via <link> in index.html */
 
-@tailwind base;
-@tailwind components;
-@tailwind utilities;
-
-/* ── Global pixel-perfect rendering ── */
 * {
   box-sizing: border-box;
   image-rendering: pixelated;
-  cursor: url('../public/default_arrow.cur'), auto !important;
+  cursor: url('../public/default_arrow.cur'), auto;
 }
 
-/* ── Body baseline ── */
+button { cursor: url('../public/default_arrow.cur'), pointer; font-family: inherit; }
+
 body {
   margin: 0;
   padding: 0;
   font-family: 'Press Start 2P', monospace;
-  background-color: #c8b6ff;
+  background-color: #7fb3f5;
   overflow: hidden;
 }
 
-/* ── Global scrollbar styling ── */
-::-webkit-scrollbar       { width: 10px; }
-::-webkit-scrollbar-track { background: #e1bee7; border-left: 2px solid #1a0033; }
-::-webkit-scrollbar-thumb { background: #c8b6ff; border: 2px solid #1a0033; }
+/* ── Scrollbars ── */
+::-webkit-scrollbar       { width: 10px; height: 10px; }
+::-webkit-scrollbar-track { background: #ece6ff; border-left: 2px solid #4a3566; }
+::-webkit-scrollbar-thumb { background: #f4a6c6; border: 2px solid #4a3566; border-radius: 3px; }
+
+/* ── Keyboard focus that matches the theme ── */
+:focus-visible { outline: 2px dashed #f48fb1; outline-offset: 2px; }
+
+.sr-only {
+  position: absolute; width: 1px; height: 1px; padding: 0; margin: -1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+}
